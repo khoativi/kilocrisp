@@ -302,11 +302,23 @@
             </button>
           </div>
 
-          <!-- Synchronized Zoom Controls -->
+          <!-- Synchronized Zoom Controls (100% -> 800%, wheel & double-click supported) -->
           <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800" aria-label="Phóng to kiểm tra chi tiết">
-            <button id="btnZoom1" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-sm font-semibold transition">Vừa khung</button>
-            <button id="btnZoom2" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">2×</button>
-            <button id="btnZoom4" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">4×</button>
+            <button id="btnZoomOut" type="button" title="Thu nhỏ (-)" aria-label="Thu nhỏ" class="w-8 h-8 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition">
+              <i data-lucide="zoom-out" class="w-4 h-4"></i>
+            </button>
+            <button id="btnZoomReadout" type="button" title="Nhấn để đặt lại 100% (phím 0)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono tabular-nums text-sm font-bold text-white min-w-16 text-center transition">100%</button>
+            <button id="btnZoomIn" type="button" title="Phóng to (+)" aria-label="Phóng to" class="w-8 h-8 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition">
+              <i data-lucide="zoom-in" class="w-4 h-4"></i>
+            </button>
+            <span class="hidden sm:block w-px h-5 bg-slate-800 mx-0.5"></span>
+            <button id="btnZoom1" type="button" class="hidden sm:inline-flex px-2 py-1 rounded-lg bg-slate-800 text-white font-mono text-sm font-semibold transition">1×</button>
+            <button id="btnZoom2" type="button" class="hidden sm:inline-flex px-2 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">2×</button>
+            <button id="btnZoom4" type="button" class="hidden sm:inline-flex px-2 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">4×</button>
+            <button id="btnZoom8" type="button" class="hidden sm:inline-flex px-2 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">8×</button>
+            <button id="btnZoomReset" type="button" title="Đặt lại góc nhìn (0)" aria-label="Đặt lại" class="hidden w-8 h-8 rounded-lg text-sky-400 hover:bg-slate-800 items-center justify-center transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
           </div>
 
           <button id="closeCompareBtn" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition">
@@ -328,8 +340,8 @@
               </span>
               <span id="sideBeforeSize" class="font-mono font-semibold text-slate-300">0 B</span>
             </div>
-            <div id="sideBeforePane" class="flex-1 min-h-0 relative overflow-hidden bg-slate-950 flex items-center justify-center select-none">
-              <img id="sideBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+            <div id="sideBeforePane" class="flex-1 min-h-0 relative overflow-hidden bg-slate-950 flex items-center justify-center select-none touch-none">
+              <img id="sideBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none" />
             </div>
           </div>
 
@@ -342,8 +354,8 @@
               </span>
               <span id="sideAfterSize" class="font-mono font-bold text-emerald-400">0 B</span>
             </div>
-            <div id="sideAfterPane" class="flex-1 min-h-0 relative overflow-hidden bg-slate-950 flex items-center justify-center select-none">
-              <img id="sideAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+            <div id="sideAfterPane" class="flex-1 min-h-0 relative overflow-hidden bg-slate-950 flex items-center justify-center select-none touch-none">
+              <img id="sideAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none" />
             </div>
           </div>
         </div>
@@ -368,12 +380,12 @@
             </span>
           </div>
 
-          <div id="compareStage" class="flex-1 min-h-0 relative w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 select-none">
+          <div id="compareStage" class="flex-1 min-h-0 relative w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 select-none touch-none">
             <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
-              <img id="compareBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+              <img id="compareBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none" />
             </div>
             <div id="compareAfterLayer" class="absolute inset-0 flex items-center justify-center overflow-hidden" style="clip-path: inset(0 0 0 50%);">
-              <img id="compareAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+              <img id="compareAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none" />
             </div>
 
             <span id="compareBeforeTag" class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 font-mono text-sm font-semibold pointer-events-none">Ảnh gốc</span>
@@ -384,8 +396,10 @@
                 <i data-lucide="chevrons-left-right" class="w-5 h-5"></i>
               </div>
             </div>
-
-            <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="Thanh trượt so sánh trước và sau" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize m-0" />
+          </div>
+          <div class="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 shrink-0 text-sm">
+            <span class="text-slate-400 shrink-0">Thanh trượt</span>
+            <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="Thanh trượt so sánh trước và sau" class="w-full accent-blue-500 cursor-ew-resize" />
           </div>
         </div>
       </div>
@@ -394,9 +408,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-4 py-2.5 bg-slate-900 border-t border-slate-800 text-sm shrink-0">
         <div class="flex items-center flex-wrap gap-3 min-w-0">
           <span id="compareMetaInfo" class="text-slate-300 font-mono"></span>
-          <span id="comparePanHint" class="hidden items-center gap-1.5 text-sky-400">
-            <i data-lucide="hand" class="w-4 h-4 shrink-0"></i>
-            <span>Giữ chuột kéo ảnh để soi chi tiết đồng bộ cả 2 bên</span>
+          <span id="comparePanHint" class="inline-flex items-center gap-1.5 text-slate-400">
+            <i data-lucide="zoom-in" class="w-4 h-4 text-sky-400 shrink-0"></i>
+            <span>Cuộn chuột hoặc nhấp đúp để phóng to • Kéo để soi chi tiết đồng bộ</span>
           </span>
         </div>
         <div class="flex items-center justify-end gap-2 shrink-0">
@@ -460,11 +474,17 @@
     const compareTitle = document.getElementById('compareTitle');
     const btnModeSide = document.getElementById('btnModeSide');
     const btnModeSlider = document.getElementById('btnModeSlider');
+    const btnZoomOut = document.getElementById('btnZoomOut');
+    const btnZoomReadout = document.getElementById('btnZoomReadout');
+    const btnZoomIn = document.getElementById('btnZoomIn');
     const btnZoom1 = document.getElementById('btnZoom1');
     const btnZoom2 = document.getElementById('btnZoom2');
     const btnZoom4 = document.getElementById('btnZoom4');
+    const btnZoom8 = document.getElementById('btnZoom8');
+    const btnZoomReset = document.getElementById('btnZoomReset');
     const compareSideView = document.getElementById('compareSideView');
     const compareSliderView = document.getElementById('compareSliderView');
+    const compareStage = document.getElementById('compareStage');
     const sideBeforeSize = document.getElementById('sideBeforeSize');
     const sideAfterLabel = document.getElementById('sideAfterLabel');
     const sideAfterSize = document.getElementById('sideAfterSize');
@@ -2030,54 +2050,113 @@
     });
 
     // =========================================================
-    // BEFORE / AFTER COMPARISON STUDIO (SIDE-BY-SIDE + SLIDER + SYNC ZOOM/PAN)
+    // BEFORE / AFTER COMPARISON STUDIO (SIDE-BY-SIDE + SLIDER + PRO ZOOM & SYNC PAN)
     // =========================================================
     let compareMode = 'side'; // 'side' | 'slider'
     let compareZoom = 1;
+    let compareSplitPct = 50;
     let panX = 0;
     let panY = 0;
     let isPanning = false;
+    let isDraggingSplit = false;
     let panStartX = 0;
     let panStartY = 0;
 
+    function clampPan(refPane) {
+      if (compareZoom <= 1) {
+        panX = 0;
+        panY = 0;
+        return;
+      }
+      const pane = refPane || (compareMode === 'side' ? sideBeforePane : compareStage);
+      if (!pane || !pane.clientWidth) return;
+      const maxX = (pane.clientWidth * (compareZoom - 1)) / 2;
+      const maxY = (pane.clientHeight * (compareZoom - 1)) / 2;
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+    }
+
     function applyCompareTransform() {
       const transform = compareZoom === 1
-        ? 'scale(1) translate(0px, 0px)'
-        : `scale(${compareZoom}) translate(${panX / compareZoom}px, ${panY / compareZoom}px)`;
+        ? 'translate(0px, 0px) scale(1)'
+        : `translate(${panX}px, ${panY}px) scale(${compareZoom})`;
 
       sideBeforeImg.style.transform = transform;
       sideAfterImg.style.transform = transform;
       compareBeforeImg.style.transform = transform;
       compareAfterImg.style.transform = transform;
 
-      const canPan = compareZoom > 1 && compareMode === 'side';
+      const isZoomed = compareZoom > 1;
       [sideBeforePane, sideAfterPane].forEach((pane) => {
-        pane.classList.toggle('cursor-grab', canPan && !isPanning);
-        pane.classList.toggle('cursor-grabbing', canPan && isPanning);
+        pane.classList.toggle('cursor-grab', isZoomed && !isPanning);
+        pane.classList.toggle('cursor-grabbing', isZoomed && isPanning);
+        pane.classList.toggle('cursor-zoom-in', !isZoomed);
       });
 
-      comparePanHint.classList.toggle('hidden', !canPan);
-      comparePanHint.classList.toggle('inline-flex', canPan);
+      compareStage.classList.toggle('cursor-grab', isZoomed && !isPanning && !isDraggingSplit);
+      compareStage.classList.toggle('cursor-grabbing', isZoomed && isPanning);
+      compareStage.classList.toggle('cursor-ew-resize', !isZoomed || isDraggingSplit);
+
+      btnZoomReadout.textContent = `${Math.round(compareZoom * 100)}%`;
+      btnZoomOut.disabled = compareZoom <= 1;
+      btnZoomIn.disabled = compareZoom >= 8;
+
+      const showReset = compareZoom > 1 || panX !== 0 || panY !== 0;
+      btnZoomReset.classList.toggle('hidden', !showReset);
+      btnZoomReset.classList.toggle('flex', showReset);
+
+      const presets = [
+        { btn: btnZoom1, val: 1 },
+        { btn: btnZoom2, val: 2 },
+        { btn: btnZoom4, val: 4 },
+        { btn: btnZoom8, val: 8 }
+      ];
+      presets.forEach(({ btn, val }) => {
+        const active = Math.abs(compareZoom - val) < 0.05;
+        btn.className = active
+          ? 'hidden sm:inline-flex px-2 py-1 rounded-lg bg-slate-800 text-white font-mono text-sm font-semibold transition'
+          : 'hidden sm:inline-flex px-2 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition';
+      });
     }
 
-    function setCompareZoom(zoom) {
-      compareZoom = zoom;
-      if (zoom === 1) {
+    function setCompareZoom(newZoom, focusPoint = null, refPane = null) {
+      const clamped = Math.max(1, Math.min(8, Math.round(newZoom * 100) / 100));
+      const oldZoom = compareZoom;
+
+      if (clamped === 1) {
+        compareZoom = 1;
         panX = 0;
         panY = 0;
+      } else {
+        if (focusPoint && refPane && oldZoom > 0) {
+          // Phóng to đúng vị trí con trỏ chuột đang chỉ vào
+          const rect = refPane.getBoundingClientRect();
+          const cx = focusPoint.x - (rect.left + rect.width / 2);
+          const cy = focusPoint.y - (rect.top + rect.height / 2);
+          const ratio = clamped / oldZoom;
+          panX = cx - (cx - panX) * ratio;
+          panY = cy - (cy - panY) * ratio;
+        } else if (oldZoom > 0) {
+          const ratio = clamped / oldZoom;
+          panX *= ratio;
+          panY *= ratio;
+        }
+        compareZoom = clamped;
+        clampPan(refPane);
       }
-      const zoomMap = [
-        { btn: btnZoom1, val: 1, mono: false },
-        { btn: btnZoom2, val: 2, mono: true },
-        { btn: btnZoom4, val: 4, mono: true }
-      ];
-      zoomMap.forEach(({ btn, val, mono }) => {
-        const monoCls = mono ? ' font-mono' : '';
-        btn.className = compareZoom === val
-          ? `px-2.5 py-1 rounded-lg bg-slate-800 text-white${monoCls} text-sm font-semibold transition`
-          : `px-2.5 py-1 rounded-lg text-slate-400 hover:text-white${monoCls} text-sm font-semibold transition`;
-      });
+
       applyCompareTransform();
+    }
+
+    function stepZoom(direction) {
+      const steps = [1, 1.25, 1.5, 2, 2.5, 3, 4, 6, 8];
+      if (direction > 0) {
+        const next = steps.find((s) => s > compareZoom + 0.01) || 8;
+        setCompareZoom(next);
+      } else {
+        const prev = [...steps].reverse().find((s) => s < compareZoom - 0.01) || 1;
+        setCompareZoom(prev);
+      }
     }
 
     function setCompareMode(mode) {
@@ -2097,10 +2176,29 @@
         ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 text-white text-sm font-semibold transition'
         : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-slate-400 hover:text-white text-sm font-semibold transition';
 
+      clampPan();
       applyCompareTransform();
     }
 
+    function bindWheelAndDoubleClick(pane) {
+      pane.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.22 : 1 / 1.22;
+        setCompareZoom(compareZoom * factor, { x: e.clientX, y: e.clientY }, pane);
+      }, { passive: false });
+
+      pane.addEventListener('dblclick', (e) => {
+        if (compareZoom > 1.05) {
+          setCompareZoom(1);
+        } else {
+          setCompareZoom(2.5, { x: e.clientX, y: e.clientY }, pane);
+        }
+      });
+    }
+
     function bindSyncPan(pane) {
+      bindWheelAndDoubleClick(pane);
+
       pane.addEventListener('pointerdown', (e) => {
         if (compareZoom <= 1) return;
         isPanning = true;
@@ -2112,10 +2210,9 @@
 
       pane.addEventListener('pointermove', (e) => {
         if (!isPanning) return;
-        const maxOffsetX = (pane.clientWidth * (compareZoom - 1)) / 2;
-        const maxOffsetY = (pane.clientHeight * (compareZoom - 1)) / 2;
-        panX = Math.max(-maxOffsetX, Math.min(maxOffsetX, e.clientX - panStartX));
-        panY = Math.max(-maxOffsetY, Math.min(maxOffsetY, e.clientY - panStartY));
+        panX = e.clientX - panStartX;
+        panY = e.clientY - panStartY;
+        clampPan(pane);
         applyCompareTransform();
       });
 
@@ -2131,6 +2228,52 @@
     bindSyncPan(sideBeforePane);
     bindSyncPan(sideAfterPane);
 
+    // Chế độ Thanh trượt: hỗ trợ cả kéo vạch chia LẪN cuộn chuột phóng to & kéo di chuyển ảnh khi zoom > 1x
+    bindWheelAndDoubleClick(compareStage);
+
+    compareStage.addEventListener('pointerdown', (e) => {
+      const rect = compareStage.getBoundingClientRect();
+      const dividerPx = rect.left + (compareSplitPct / 100) * rect.width;
+      const nearDivider = Math.abs(e.clientX - dividerPx) <= 32;
+
+      if (compareZoom <= 1 || nearDivider) {
+        isDraggingSplit = true;
+        compareStage.setPointerCapture(e.pointerId);
+        const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        compareRange.value = String(Math.round(pct));
+        updateCompareSplit(pct);
+      } else {
+        isPanning = true;
+        panStartX = e.clientX - panX;
+        panStartY = e.clientY - panY;
+        compareStage.setPointerCapture(e.pointerId);
+      }
+      applyCompareTransform();
+    });
+
+    compareStage.addEventListener('pointermove', (e) => {
+      const rect = compareStage.getBoundingClientRect();
+      if (isDraggingSplit) {
+        const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        compareRange.value = String(Math.round(pct));
+        updateCompareSplit(pct);
+      } else if (isPanning) {
+        panX = e.clientX - panStartX;
+        panY = e.clientY - panStartY;
+        clampPan(compareStage);
+        applyCompareTransform();
+      }
+    });
+
+    const endStagePointer = () => {
+      if (!isDraggingSplit && !isPanning) return;
+      isDraggingSplit = false;
+      isPanning = false;
+      applyCompareTransform();
+    };
+    compareStage.addEventListener('pointerup', endStagePointer);
+    compareStage.addEventListener('pointercancel', endStagePointer);
+
     function openCompareModal(task, output) {
       const origTxt = formatBytes(task.file.size);
       const outTxt = formatBytes(output.size);
@@ -2139,14 +2282,12 @@
 
       compareTitle.textContent = `So sánh: ${task.file.name}`;
 
-      // Side-by-side images & headers
       sideBeforeImg.src = task.thumbUrl;
       sideAfterImg.src = output.url;
       sideBeforeSize.textContent = `${task.ext} • ${origTxt}`;
       sideAfterLabel.textContent = `Ảnh sau nén (${fmtUpper})`;
       sideAfterSize.textContent = `${outTxt} (${pctTxt})`;
 
-      // Slider images & legends
       compareBeforeImg.src = task.thumbUrl;
       compareAfterImg.src = output.url;
       compareBeforeTag.textContent = `Ảnh gốc • ${origTxt}`;
@@ -2180,17 +2321,24 @@
     }
 
     function updateCompareSplit(pct) {
-      const val = Number(pct);
+      const val = Math.max(0, Math.min(100, Number(pct)));
+      compareSplitPct = val;
       compareAfterLayer.style.clipPath = `inset(0 0 0 ${val}%)`;
       compareDivider.style.left = `${val}%`;
-      btnSplit50.textContent = `${val} / ${100 - val}`;
+      const rounded = Math.round(val);
+      btnSplit50.textContent = `${rounded} / ${100 - rounded}`;
     }
 
     btnModeSide.addEventListener('click', () => setCompareMode('side'));
     btnModeSlider.addEventListener('click', () => setCompareMode('slider'));
+    btnZoomOut.addEventListener('click', () => stepZoom(-1));
+    btnZoomIn.addEventListener('click', () => stepZoom(1));
+    btnZoomReadout.addEventListener('click', () => setCompareZoom(1));
+    btnZoomReset.addEventListener('click', () => setCompareZoom(1));
     btnZoom1.addEventListener('click', () => setCompareZoom(1));
     btnZoom2.addEventListener('click', () => setCompareZoom(2));
     btnZoom4.addEventListener('click', () => setCompareZoom(4));
+    btnZoom8.addEventListener('click', () => setCompareZoom(8));
 
     btnSplit100.addEventListener('click', () => { compareRange.value = '100'; updateCompareSplit(100); });
     btnSplit50.addEventListener('click', () => { compareRange.value = '50'; updateCompareSplit(50); });
@@ -2203,8 +2351,18 @@
       if (e.target === compareModal) closeCompareModal();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !compareModal.classList.contains('hidden')) {
+      if (compareModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
         closeCompareModal();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        stepZoom(1);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        stepZoom(-1);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        setCompareZoom(1);
       }
     });
 
