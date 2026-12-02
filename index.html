@@ -279,51 +279,131 @@
     </footer>
   </div>
 
-  <!-- Before / After Visual Quality Comparison Modal -->
-  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
-    <div class="w-full max-w-4xl max-h-screen flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-800">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <i data-lucide="columns-2" class="w-5 h-5 text-sky-400 shrink-0"></i>
-            <h3 id="compareTitle" class="text-base font-bold text-white truncate">So sánh chất lượng</h3>
-          </div>
-          <p class="text-sm text-slate-400 mt-0.5">Kéo thanh trượt sang trái hoặc phải để đối chiếu chi tiết ảnh gốc và ảnh sau nén</p>
+  <!-- Before / After Visual Quality Comparison Modal (Side-by-Side + Enhanced Slider + Sync Zoom) -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="w-full max-w-7xl h-full flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Top Bar: Title, Mode Switcher, Zoom Controls, Close -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="columns-2" class="w-5 h-5 text-sky-400 shrink-0"></i>
+          <h3 id="compareTitle" class="text-base font-bold text-white truncate max-w-xs sm:max-w-sm">So sánh chất lượng</h3>
         </div>
-        <button id="closeCompareBtn" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+
+        <div class="flex items-center flex-wrap gap-2">
+          <!-- Mode Switcher -->
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800" role="tablist" aria-label="Chế độ so sánh">
+            <button id="btnModeSide" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 text-white text-sm font-semibold transition">
+              <i data-lucide="columns-2" class="w-4 h-4"></i>
+              <span>Song song</span>
+            </button>
+            <button id="btnModeSlider" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-slate-400 hover:text-white text-sm font-semibold transition">
+              <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
+              <span>Thanh trượt</span>
+            </button>
+          </div>
+
+          <!-- Synchronized Zoom Controls -->
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800" aria-label="Phóng to kiểm tra chi tiết">
+            <button id="btnZoom1" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-sm font-semibold transition">Vừa khung</button>
+            <button id="btnZoom2" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">2×</button>
+            <button id="btnZoom4" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-mono text-sm font-semibold transition">4×</button>
+          </div>
+
+          <button id="closeCompareBtn" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
-      <div class="p-4 sm:p-5 bg-slate-950/50 overflow-auto">
-        <div id="compareStage" class="relative w-full h-80 sm:h-96 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 select-none">
-          <div class="absolute inset-0 flex items-center justify-center">
-            <img id="compareBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none" />
-          </div>
-          <div id="compareAfterLayer" class="absolute inset-0 flex items-center justify-center" style="clip-path: inset(0 0 0 50%);">
-            <img id="compareAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none" />
-          </div>
-
-          <span id="compareBeforeTag" class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 font-mono text-sm font-semibold pointer-events-none">Ảnh gốc</span>
-          <span id="compareAfterTag" class="absolute top-3 right-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/50 text-emerald-300 font-mono text-sm font-semibold pointer-events-none">Sau nén</span>
-
-          <div id="compareDivider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none" style="left: 50%;">
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-lg">
-              <i data-lucide="chevrons-left-right" class="w-5 h-5"></i>
+      <!-- Main Comparison Area -->
+      <div class="flex-1 min-h-0 p-2 sm:p-3 bg-slate-950">
+        <!-- View 1: Side-by-Side (2 clearly separated framed panels with synchronized zoom & pan) -->
+        <div id="compareSideView" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 w-full h-full">
+          <!-- Left Panel: Original -->
+          <div class="flex flex-col min-h-0 rounded-xl border border-slate-700 bg-slate-900 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-800 bg-slate-900 shrink-0 text-sm">
+              <span class="inline-flex items-center gap-2 font-semibold text-slate-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                <span>Ảnh gốc</span>
+              </span>
+              <span id="sideBeforeSize" class="font-mono font-semibold text-slate-300">0 B</span>
+            </div>
+            <div id="sideBeforePane" class="flex-1 min-h-0 relative overflow-hidden bg-slate-950 flex items-center justify-center select-none">
+              <img id="sideBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
             </div>
           </div>
 
-          <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="Thanh trượt so sánh trước và sau" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize m-0" />
+          <!-- Right Panel: Compressed -->
+          <div class="flex flex-col min-h-0 rounded-xl border border-emerald-500/40 bg-slate-900 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-800 bg-emerald-500/10 shrink-0 text-sm">
+              <span class="inline-flex items-center gap-2 font-semibold text-emerald-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <span id="sideAfterLabel">Ảnh sau nén</span>
+              </span>
+              <span id="sideAfterSize" class="font-mono font-bold text-emerald-400">0 B</span>
+            </div>
+            <div id="sideAfterPane" class="flex-1 min-h-0 relative overflow-hidden bg-slate-950 flex items-center justify-center select-none">
+              <img id="sideAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: Enhanced Split Slider (clear left/right legend + quick jump buttons) -->
+        <div id="compareSliderView" class="hidden flex-col gap-2.5 w-full h-full">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 shrink-0 text-sm">
+            <span id="sliderLeftLegend" class="inline-flex items-center gap-1.5 font-semibold text-slate-200 font-mono">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-slate-400"></i>
+              <span>Ảnh gốc</span>
+            </span>
+
+            <div class="inline-flex items-center gap-1.5">
+              <button id="btnSplit100" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">Xem gốc</button>
+              <button id="btnSplit50" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-mono text-sm font-semibold transition">50 / 50</button>
+              <button id="btnSplit0" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-sm font-medium transition">Xem nén</button>
+            </div>
+
+            <span id="sliderRightLegend" class="inline-flex items-center gap-1.5 font-semibold text-emerald-400 font-mono">
+              <span>Sau nén</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400"></i>
+            </span>
+          </div>
+
+          <div id="compareStage" class="flex-1 min-h-0 relative w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 select-none">
+            <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+              <img id="compareBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+            </div>
+            <div id="compareAfterLayer" class="absolute inset-0 flex items-center justify-center overflow-hidden" style="clip-path: inset(0 0 0 50%);">
+              <img id="compareAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none transition-transform duration-75" />
+            </div>
+
+            <span id="compareBeforeTag" class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 font-mono text-sm font-semibold pointer-events-none">Ảnh gốc</span>
+            <span id="compareAfterTag" class="absolute top-3 right-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/50 text-emerald-300 font-mono text-sm font-semibold pointer-events-none">Sau nén</span>
+
+            <div id="compareDivider" class="absolute top-0 bottom-0 w-1 bg-blue-500 shadow-lg pointer-events-none" style="left: 50%;">
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-blue-600 border-2 border-white text-white flex items-center justify-center shadow-xl">
+                <i data-lucide="chevrons-left-right" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="Thanh trượt so sánh trước và sau" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize m-0" />
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-3.5 bg-slate-900 border-t border-slate-800 text-sm">
-        <span id="compareMetaInfo" class="text-slate-300 font-mono"></span>
-        <div class="flex items-center justify-end gap-2">
-          <button id="closeCompareFooterBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+      <!-- Footer: Metrics + Pan hint + Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-4 py-2.5 bg-slate-900 border-t border-slate-800 text-sm shrink-0">
+        <div class="flex items-center flex-wrap gap-3 min-w-0">
+          <span id="compareMetaInfo" class="text-slate-300 font-mono"></span>
+          <span id="comparePanHint" class="hidden items-center gap-1.5 text-sky-400">
+            <i data-lucide="hand" class="w-4 h-4 shrink-0"></i>
+            <span>Giữ chuột kéo ảnh để soi chi tiết đồng bộ cả 2 bên</span>
+          </span>
+        </div>
+        <div class="flex items-center justify-end gap-2 shrink-0">
+          <button id="closeCompareFooterBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
             Đóng
           </button>
-          <a id="compareDownloadBtn" href="#" download class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shrink-0 transition">
+          <a id="compareDownloadBtn" href="#" download class="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shrink-0 transition">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Tải ảnh này</span>
           </a>
@@ -378,6 +458,25 @@
     const closeCompareBtn = document.getElementById('closeCompareBtn');
     const closeCompareFooterBtn = document.getElementById('closeCompareFooterBtn');
     const compareTitle = document.getElementById('compareTitle');
+    const btnModeSide = document.getElementById('btnModeSide');
+    const btnModeSlider = document.getElementById('btnModeSlider');
+    const btnZoom1 = document.getElementById('btnZoom1');
+    const btnZoom2 = document.getElementById('btnZoom2');
+    const btnZoom4 = document.getElementById('btnZoom4');
+    const compareSideView = document.getElementById('compareSideView');
+    const compareSliderView = document.getElementById('compareSliderView');
+    const sideBeforeSize = document.getElementById('sideBeforeSize');
+    const sideAfterLabel = document.getElementById('sideAfterLabel');
+    const sideAfterSize = document.getElementById('sideAfterSize');
+    const sideBeforePane = document.getElementById('sideBeforePane');
+    const sideAfterPane = document.getElementById('sideAfterPane');
+    const sideBeforeImg = document.getElementById('sideBeforeImg');
+    const sideAfterImg = document.getElementById('sideAfterImg');
+    const sliderLeftLegend = document.getElementById('sliderLeftLegend');
+    const sliderRightLegend = document.getElementById('sliderRightLegend');
+    const btnSplit100 = document.getElementById('btnSplit100');
+    const btnSplit50 = document.getElementById('btnSplit50');
+    const btnSplit0 = document.getElementById('btnSplit0');
     const compareBeforeImg = document.getElementById('compareBeforeImg');
     const compareAfterImg = document.getElementById('compareAfterImg');
     const compareAfterLayer = document.getElementById('compareAfterLayer');
@@ -386,6 +485,7 @@
     const compareBeforeTag = document.getElementById('compareBeforeTag');
     const compareAfterTag = document.getElementById('compareAfterTag');
     const compareMetaInfo = document.getElementById('compareMetaInfo');
+    const comparePanHint = document.getElementById('comparePanHint');
     const compareDownloadBtn = document.getElementById('compareDownloadBtn');
     const toastContainer = document.getElementById('toastContainer');
 
@@ -1930,14 +2030,130 @@
     });
 
     // =========================================================
-    // BEFORE / AFTER COMPARISON MODAL
+    // BEFORE / AFTER COMPARISON STUDIO (SIDE-BY-SIDE + SLIDER + SYNC ZOOM/PAN)
     // =========================================================
+    let compareMode = 'side'; // 'side' | 'slider'
+    let compareZoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    function applyCompareTransform() {
+      const transform = compareZoom === 1
+        ? 'scale(1) translate(0px, 0px)'
+        : `scale(${compareZoom}) translate(${panX / compareZoom}px, ${panY / compareZoom}px)`;
+
+      sideBeforeImg.style.transform = transform;
+      sideAfterImg.style.transform = transform;
+      compareBeforeImg.style.transform = transform;
+      compareAfterImg.style.transform = transform;
+
+      const canPan = compareZoom > 1 && compareMode === 'side';
+      [sideBeforePane, sideAfterPane].forEach((pane) => {
+        pane.classList.toggle('cursor-grab', canPan && !isPanning);
+        pane.classList.toggle('cursor-grabbing', canPan && isPanning);
+      });
+
+      comparePanHint.classList.toggle('hidden', !canPan);
+      comparePanHint.classList.toggle('inline-flex', canPan);
+    }
+
+    function setCompareZoom(zoom) {
+      compareZoom = zoom;
+      if (zoom === 1) {
+        panX = 0;
+        panY = 0;
+      }
+      const zoomMap = [
+        { btn: btnZoom1, val: 1, mono: false },
+        { btn: btnZoom2, val: 2, mono: true },
+        { btn: btnZoom4, val: 4, mono: true }
+      ];
+      zoomMap.forEach(({ btn, val, mono }) => {
+        const monoCls = mono ? ' font-mono' : '';
+        btn.className = compareZoom === val
+          ? `px-2.5 py-1 rounded-lg bg-slate-800 text-white${monoCls} text-sm font-semibold transition`
+          : `px-2.5 py-1 rounded-lg text-slate-400 hover:text-white${monoCls} text-sm font-semibold transition`;
+      });
+      applyCompareTransform();
+    }
+
+    function setCompareMode(mode) {
+      compareMode = mode;
+      const isSide = mode === 'side';
+
+      compareSideView.classList.toggle('hidden', !isSide);
+      compareSideView.classList.toggle('grid', isSide);
+      compareSliderView.classList.toggle('hidden', isSide);
+      compareSliderView.classList.toggle('flex', !isSide);
+
+      btnModeSide.className = isSide
+        ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 text-white text-sm font-semibold transition'
+        : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-slate-400 hover:text-white text-sm font-semibold transition';
+
+      btnModeSlider.className = !isSide
+        ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-600 text-white text-sm font-semibold transition'
+        : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-slate-400 hover:text-white text-sm font-semibold transition';
+
+      applyCompareTransform();
+    }
+
+    function bindSyncPan(pane) {
+      pane.addEventListener('pointerdown', (e) => {
+        if (compareZoom <= 1) return;
+        isPanning = true;
+        panStartX = e.clientX - panX;
+        panStartY = e.clientY - panY;
+        pane.setPointerCapture(e.pointerId);
+        applyCompareTransform();
+      });
+
+      pane.addEventListener('pointermove', (e) => {
+        if (!isPanning) return;
+        const maxOffsetX = (pane.clientWidth * (compareZoom - 1)) / 2;
+        const maxOffsetY = (pane.clientHeight * (compareZoom - 1)) / 2;
+        panX = Math.max(-maxOffsetX, Math.min(maxOffsetX, e.clientX - panStartX));
+        panY = Math.max(-maxOffsetY, Math.min(maxOffsetY, e.clientY - panStartY));
+        applyCompareTransform();
+      });
+
+      const endPan = () => {
+        if (!isPanning) return;
+        isPanning = false;
+        applyCompareTransform();
+      };
+      pane.addEventListener('pointerup', endPan);
+      pane.addEventListener('pointercancel', endPan);
+    }
+
+    bindSyncPan(sideBeforePane);
+    bindSyncPan(sideAfterPane);
+
     function openCompareModal(task, output) {
+      const origTxt = formatBytes(task.file.size);
+      const outTxt = formatBytes(output.size);
+      const pctTxt = output.alreadyOptimal ? '0%' : `-${output.savedPercent}%`;
+      const fmtUpper = output.format.toUpperCase();
+
       compareTitle.textContent = `So sánh: ${task.file.name}`;
+
+      // Side-by-side images & headers
+      sideBeforeImg.src = task.thumbUrl;
+      sideAfterImg.src = output.url;
+      sideBeforeSize.textContent = `${task.ext} • ${origTxt}`;
+      sideAfterLabel.textContent = `Ảnh sau nén (${fmtUpper})`;
+      sideAfterSize.textContent = `${outTxt} (${pctTxt})`;
+
+      // Slider images & legends
       compareBeforeImg.src = task.thumbUrl;
       compareAfterImg.src = output.url;
-      compareBeforeTag.textContent = `GỐC • ${formatBytes(task.file.size)}`;
-      compareAfterTag.textContent = `${output.format.toUpperCase()} • ${formatBytes(output.size)} (${output.alreadyOptimal ? '0%' : '-' + output.savedPercent + '%'})`;
+      compareBeforeTag.textContent = `Ảnh gốc • ${origTxt}`;
+      compareAfterTag.textContent = `${fmtUpper} • ${outTxt} (${pctTxt})`;
+      sliderLeftLegend.innerHTML = `<i data-lucide="arrow-left" class="w-4 h-4 text-slate-400"></i><span>Ảnh gốc (${origTxt})</span>`;
+      sliderRightLegend.innerHTML = `<span>${fmtUpper} (${outTxt} • ${pctTxt})</span><i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400"></i>`;
+
       const dimTxt = task.wasResized
         ? `${task.origWidth}×${task.origHeight} → ${task.width}×${task.height} px`
         : `${task.width || '?'} × ${task.height || '?'} px`;
@@ -1946,22 +2162,39 @@
       compareDownloadBtn.href = output.url;
       compareDownloadBtn.download = output.name;
 
+      setCompareZoom(1);
+      setCompareMode('side');
       updateCompareSplit(50);
       compareRange.value = '50';
+
       compareModal.classList.remove('hidden');
       compareModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
       renderIcons();
     }
 
     function closeCompareModal() {
       compareModal.classList.add('hidden');
       compareModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function updateCompareSplit(pct) {
-      compareAfterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
-      compareDivider.style.left = `${pct}%`;
+      const val = Number(pct);
+      compareAfterLayer.style.clipPath = `inset(0 0 0 ${val}%)`;
+      compareDivider.style.left = `${val}%`;
+      btnSplit50.textContent = `${val} / ${100 - val}`;
     }
+
+    btnModeSide.addEventListener('click', () => setCompareMode('side'));
+    btnModeSlider.addEventListener('click', () => setCompareMode('slider'));
+    btnZoom1.addEventListener('click', () => setCompareZoom(1));
+    btnZoom2.addEventListener('click', () => setCompareZoom(2));
+    btnZoom4.addEventListener('click', () => setCompareZoom(4));
+
+    btnSplit100.addEventListener('click', () => { compareRange.value = '100'; updateCompareSplit(100); });
+    btnSplit50.addEventListener('click', () => { compareRange.value = '50'; updateCompareSplit(50); });
+    btnSplit0.addEventListener('click', () => { compareRange.value = '0'; updateCompareSplit(0); });
 
     compareRange.addEventListener('input', (e) => updateCompareSplit(e.target.value));
     closeCompareBtn.addEventListener('click', closeCompareModal);
