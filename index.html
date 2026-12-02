@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KiloCrisp — Nén Ảnh WebP & AVIF Giữ Nguyên Độ Nét</title>
+
+  <!-- Primary SEO Meta Tags -->
+  <meta name="title" content="KiloCrisp — Nén Ảnh WebP & AVIF Giữ Nguyên Độ Nét" />
+  <meta name="description" content="KiloCrisp là công cụ miễn phí nén hàng loạt ảnh PNG, JPG dung lượng cao sang WebP và AVIF trực tiếp trên trình duyệt. Giảm mạnh dung lượng nhưng vẫn giữ nguyên độ sắc nét, bảo mật 100% không tải ảnh lên máy chủ." />
+  <meta name="keywords" content="KiloCrisp, nén ảnh, nén ảnh webp, nén ảnh avif, giảm dung lượng ảnh, nén ảnh giữ nguyên chất lượng, chuyển png sang webp, chuyển jpg sang avif, image compressor client-side" />
+  <meta name="author" content="KiloCrisp" />
+  <meta name="robots" content="index, follow" />
+  <meta name="application-name" content="KiloCrisp" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="canonical" href="https://khoativi.github.io/kilocrisp/" />
+
+  <!-- Open Graph / Facebook / Zalo / LinkedIn -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://khoativi.github.io/kilocrisp/" />
+  <meta property="og:site_name" content="KiloCrisp" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="KiloCrisp — Nén Ảnh WebP & AVIF Giữ Nguyên Độ Nét" />
+  <meta property="og:description" content="Giảm mạnh dung lượng hàng loạt ảnh lớn sang WebP & AVIF ngay trên trình duyệt bằng WebAssembly. Miễn phí, không giới hạn, bảo mật tuyệt đối." />
+  <meta property="og:image" content="https://khoativi.github.io/kilocrisp/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="KiloCrisp — Nén ảnh WebP và AVIF giảm dung lượng giữ nguyên độ nét" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://khoativi.github.io/kilocrisp/" />
+  <meta name="twitter:title" content="KiloCrisp — Nén Ảnh WebP & AVIF Giữ Nguyên Độ Nét" />
+  <meta name="twitter:description" content="Nén hàng loạt ảnh dung lượng lớn sang WebP & AVIF ngay tại trình duyệt. Giữ nguyên độ nét, không tải lên máy chủ." />
+  <meta name="twitter:image" content="https://khoativi.github.io/kilocrisp/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="KiloCrisp — Nén ảnh WebP và AVIF" />
+
+  <!-- Favicons & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "KiloCrisp",
+      "url": "https://khoativi.github.io/kilocrisp/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Web Browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Công cụ nén hàng loạt ảnh dung lượng cao sang WebP và AVIF ngay trên trình duyệt, giữ nguyên độ sắc nét và bảo mật tuyệt đối.",
+      "inLanguage": "vi"
+    }
+  </script>
+
+  <!-- Tailwind CSS CDN (chỉ dùng class có sẵn, không tùy chỉnh) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icon Library -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <!-- JSZip để đóng gói tất cả ảnh thành 1 file ZIP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-5">
+    <!-- Global Navigation Bar (clean top chrome, visually distinct from workspace cards) -->
+    <nav class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-lg font-bold tracking-tight text-white">KiloCrisp</span>
+          <span class="text-sm font-medium text-slate-400 hidden sm:inline">WebP & AVIF</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 text-sm text-slate-400">
+        <span class="hidden sm:inline-flex items-center gap-1.5" title="Ảnh được xử lý hoàn toàn trên máy bạn, không tải lên máy chủ">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>Xử lý cục bộ</span>
+        </span>
+        <span id="engineChip" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-medium" title="Bộ nén WebAssembly chạy luồng riêng">
+          <i data-lucide="cpu" class="w-4 h-4 text-sky-400 shrink-0"></i>
+          <span id="engineLabel">WASM Worker</span>
+        </span>
+      </div>
+    </nav>
+
+    <!-- Compact Hero Header -->
+    <header class="mb-4">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+        Nén ảnh WebP & AVIF <span class="text-blue-400">giữ nguyên độ nét</span>
+      </h1>
+      <p class="mt-1 text-sm sm:text-base text-slate-400">
+        Giảm mạnh dung lượng hàng loạt ảnh lớn ngay trên trình duyệt mà không cần tải lên máy chủ.
+      </p>
+    </header>
+
+    <!-- Primary Workspace Card (Divided into Settings Bar + Interactive Upload Surface) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl mb-5" aria-label="Khu vực chọn định dạng và tải ảnh">
+      <!-- Zone 1: Output Format Configuration Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-5 py-3 bg-slate-900 border-b border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 shrink-0">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-400"></i>
+            <span>Định dạng xuất</span>
+          </span>
+
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+            <label id="cardWebp" class="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-1.5 rounded-xl border border-sky-500 bg-sky-500/10 cursor-pointer select-none transition">
+              <input type="checkbox" id="optWebp" checked class="sr-only" />
+              <span id="checkWebp" class="w-4 h-4 rounded bg-sky-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="text-sm font-bold text-white">WebP</span>
+              <span class="hidden sm:inline text-sm text-sky-300">Phổ biến</span>
+            </label>
+
+            <label id="cardAvif" class="flex items-center justify-center sm:justify-start gap-2 px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 cursor-pointer select-none transition">
+              <input type="checkbox" id="optAvif" class="sr-only" />
+              <span id="checkAvif" class="w-4 h-4 rounded border border-slate-500 text-transparent flex items-center justify-center shrink-0">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="text-sm font-bold text-white">AVIF</span>
+              <span class="hidden sm:inline text-sm text-slate-400">Nén sâu</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 text-sm text-slate-400">
+          <span>Dán nhanh</span>
+          <kbd class="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 font-mono text-sm text-slate-300">Ctrl+V</kbd>
+        </div>
+      </div>
+
+      <!-- Zone 2: Interactive Drop Target (Guaranteed Above the Fold) -->
+      <div class="p-4 sm:p-5 bg-slate-950/40">
+        <div
+          id="dropZone"
+          tabindex="0"
+          role="button"
+          aria-label="Kéo thả hoặc chọn ảnh để nén"
+          class="group rounded-xl border-2 border-dashed border-slate-700 hover:border-blue-500 focus:outline-none focus:border-blue-500 bg-slate-950/60 hover:bg-slate-900/70 px-4 py-6 sm:py-8 text-center cursor-pointer transition"
+        >
+          <div id="dropIconBox" class="w-12 h-12 mx-auto mb-3 rounded-xl bg-slate-900 group-hover:bg-blue-600 border border-slate-700 group-hover:border-blue-500 flex items-center justify-center text-blue-400 group-hover:text-white transition">
+            <i data-lucide="cloud-upload" class="w-6 h-6"></i>
+          </div>
+
+          <h2 class="text-base sm:text-lg font-bold text-white mb-1">
+            Kéo thả ảnh vào đây hoặc nhấn để chọn tệp
+          </h2>
+          <p class="text-sm text-slate-400 mb-4">
+            Hỗ trợ PNG, JPG, WebP dung lượng lớn • Không giới hạn số lượng
+          </p>
+
+          <div class="flex items-center justify-center">
+            <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 group-hover:bg-blue-500 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Chọn ảnh từ máy</span>
+            </span>
+          </div>
+
+          <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp, image/bmp" multiple class="hidden" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Progress & Telemetry Dashboard (Divided into 3 Clear Semantic Bands) -->
+    <section id="progressDashboard" class="hidden bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl mb-5" aria-live="polite">
+      <!-- Band 1: Live Status & Action Toolbar -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-800">
+        <div class="flex items-start gap-3 min-w-0 flex-1">
+          <span id="statusPulse" class="w-2.5 h-2.5 rounded-full bg-sky-400 mt-2 shrink-0 animate-pulse"></span>
+          <div class="min-w-0">
+            <div class="flex items-center flex-wrap gap-2">
+              <h2 id="dashTitle" class="text-base font-bold text-white">Đang chuẩn bị hàng đợi...</h2>
+              <span id="liveTimer" class="hidden font-mono tabular-nums text-sm px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-sky-400">0.0s</span>
+            </div>
+            <p id="dashLiveStep" class="mt-0.5 text-sm text-slate-400 truncate">Sẵn sàng xử lý</p>
+          </div>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2">
+          <button id="addMoreBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Thêm ảnh</span>
+          </button>
+          <button id="cancelQueueBtn" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-sm font-medium transition">
+            <i data-lucide="square" class="w-4 h-4"></i>
+            <span>Dừng chờ</span>
+          </button>
+          <button id="clearBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 text-sm font-medium transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Xóa hết</span>
+          </button>
+          <button id="downloadAllBtn" type="button" disabled class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition">
+            <i data-lucide="archive" class="w-4 h-4"></i>
+            <span id="downloadAllLabel">Tải tất cả (.ZIP)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Band 2: Master Progress Bar -->
+      <div class="px-4 sm:px-5 py-3 bg-slate-950/40 border-b border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between text-sm">
+          <span id="progressCountLabel" class="text-slate-400 font-medium">0 / 0 tác vụ</span>
+          <span id="progressPctLabel" class="font-mono tabular-nums font-bold text-sky-400">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+          <div id="masterProgressFill" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Band 3: Divided 4-Metric Telemetry Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-800">
+        <div class="px-4 py-3.5">
+          <div class="flex items-center gap-1.5 text-sm text-slate-400 mb-1">
+            <i data-lucide="images" class="w-4 h-4 text-slate-500"></i>
+            <span>Tiến độ</span>
+          </div>
+          <div id="kpiImages" class="font-mono tabular-nums text-lg font-bold text-white">0 / 0</div>
+          <div id="kpiOutputs" class="text-sm text-slate-400">0 tệp đầu ra</div>
+        </div>
+
+        <div class="px-4 py-3.5">
+          <div class="flex items-center gap-1.5 text-sm text-slate-400 mb-1">
+            <i data-lucide="hard-drive" class="w-4 h-4 text-slate-500"></i>
+            <span>Dung lượng gốc</span>
+          </div>
+          <div id="kpiOrigSize" class="font-mono tabular-nums text-lg font-bold text-slate-300">0 B</div>
+          <div class="text-sm text-slate-500">Trước khi nén</div>
+        </div>
+
+        <div class="px-4 py-3.5">
+          <div class="flex items-center gap-1.5 text-sm text-slate-400 mb-1">
+            <i data-lucide="minimize-2" class="w-4 h-4 text-slate-500"></i>
+            <span>Sau khi nén</span>
+          </div>
+          <div id="kpiOutSize" class="font-mono tabular-nums text-lg font-bold text-white">0 B</div>
+          <div class="text-sm text-slate-500">Dung lượng mới</div>
+        </div>
+
+        <div class="px-4 py-3.5 bg-emerald-500/10">
+          <div class="flex items-center gap-1.5 text-sm text-emerald-300 mb-1">
+            <i data-lucide="trending-down" class="w-4 h-4 text-emerald-400"></i>
+            <span>Tiết kiệm được</span>
+          </div>
+          <div id="kpiSavedPct" class="font-mono tabular-nums text-lg font-bold text-emerald-400">0%</div>
+          <div id="kpiSavedBytes" class="text-sm text-emerald-300/80">0 B giải phóng</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- File Queue Section -->
+    <div id="fileListHeader" class="hidden items-center justify-between mb-2.5 px-1">
+      <h3 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+        <i data-lucide="list-checks" class="w-4 h-4 text-slate-400"></i>
+        <span>Danh sách ảnh</span>
+        <span id="fileListCount" class="font-mono text-sm px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">0</span>
+      </h3>
+      <span class="text-sm text-slate-500 hidden sm:inline">Nhấn "So sánh" hoặc ảnh thu nhỏ để đối chiếu chất lượng</span>
+    </div>
+
+    <section id="fileList" class="space-y-2.5" aria-label="Danh sách ảnh đang xử lý"></section>
+
+    <footer class="mt-6 pt-4 border-t border-slate-900 flex items-center justify-center gap-2 text-center text-sm text-slate-500">
+      <i data-lucide="lock" class="w-4 h-4 text-slate-500 shrink-0"></i>
+      <span>Ảnh được nén trực tiếp trên thiết bị của bạn và không bao giờ rời khỏi trình duyệt.</span>
+    </footer>
+  </div>
+
+  <!-- Before / After Visual Quality Comparison Modal -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="w-full max-w-4xl max-h-screen flex flex-col bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-800">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="columns-2" class="w-5 h-5 text-sky-400 shrink-0"></i>
+            <h3 id="compareTitle" class="text-base font-bold text-white truncate">So sánh chất lượng</h3>
+          </div>
+          <p class="text-sm text-slate-400 mt-0.5">Kéo thanh trượt sang trái hoặc phải để đối chiếu chi tiết ảnh gốc và ảnh sau nén</p>
+        </div>
+        <button id="closeCompareBtn" type="button" aria-label="Đóng" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center shrink-0 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-slate-950/50 overflow-auto">
+        <div id="compareStage" class="relative w-full h-80 sm:h-96 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 select-none">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <img id="compareBeforeImg" alt="Ảnh gốc" class="w-full h-full object-contain pointer-events-none" />
+          </div>
+          <div id="compareAfterLayer" class="absolute inset-0 flex items-center justify-center" style="clip-path: inset(0 0 0 50%);">
+            <img id="compareAfterImg" alt="Ảnh sau nén" class="w-full h-full object-contain pointer-events-none" />
+          </div>
+
+          <span id="compareBeforeTag" class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 font-mono text-sm font-semibold pointer-events-none">Ảnh gốc</span>
+          <span id="compareAfterTag" class="absolute top-3 right-3 px-3 py-1 rounded-lg bg-slate-900/90 border border-emerald-500/50 text-emerald-300 font-mono text-sm font-semibold pointer-events-none">Sau nén</span>
+
+          <div id="compareDivider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none" style="left: 50%;">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-lg">
+              <i data-lucide="chevrons-left-right" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <input id="compareRange" type="range" min="0" max="100" value="50" aria-label="Thanh trượt so sánh trước và sau" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize m-0" />
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-3.5 bg-slate-900 border-t border-slate-800 text-sm">
+        <span id="compareMetaInfo" class="text-slate-300 font-mono"></span>
+        <div class="flex items-center justify-end gap-2">
+          <button id="closeCompareFooterBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+            Đóng
+          </button>
+          <a id="compareDownloadBtn" href="#" download class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shrink-0 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Tải ảnh này</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (Top Center) -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-full max-w-md px-4 pointer-events-none"></div>
+
+  <script type="module">
+    // =========================================================
+    // DOM ELEMENTS
+    // =========================================================
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const optWebp = document.getElementById('optWebp');
+    const optAvif = document.getElementById('optAvif');
+    const cardWebp = document.getElementById('cardWebp');
+    const cardAvif = document.getElementById('cardAvif');
+    const checkWebp = document.getElementById('checkWebp');
+    const checkAvif = document.getElementById('checkAvif');
+    const engineLabel = document.getElementById('engineLabel');
+
+    const progressDashboard = document.getElementById('progressDashboard');
+    const statusPulse = document.getElementById('statusPulse');
+    const dashTitle = document.getElementById('dashTitle');
+    const dashLiveStep = document.getElementById('dashLiveStep');
+    const liveTimer = document.getElementById('liveTimer');
+    const progressCountLabel = document.getElementById('progressCountLabel');
+    const progressPctLabel = document.getElementById('progressPctLabel');
+    const masterProgressFill = document.getElementById('masterProgressFill');
+
+    const kpiImages = document.getElementById('kpiImages');
+    const kpiOutputs = document.getElementById('kpiOutputs');
+    const kpiOrigSize = document.getElementById('kpiOrigSize');
+    const kpiOutSize = document.getElementById('kpiOutSize');
+    const kpiSavedPct = document.getElementById('kpiSavedPct');
+    const kpiSavedBytes = document.getElementById('kpiSavedBytes');
+
+    const addMoreBtn = document.getElementById('addMoreBtn');
+    const cancelQueueBtn = document.getElementById('cancelQueueBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const downloadAllLabel = document.getElementById('downloadAllLabel');
+    const fileListHeader = document.getElementById('fileListHeader');
+    const fileListCount = document.getElementById('fileListCount');
+    const fileList = document.getElementById('fileList');
+
+    const compareModal = document.getElementById('compareModal');
+    const closeCompareBtn = document.getElementById('closeCompareBtn');
+    const closeCompareFooterBtn = document.getElementById('closeCompareFooterBtn');
+    const compareTitle = document.getElementById('compareTitle');
+    const compareBeforeImg = document.getElementById('compareBeforeImg');
+    const compareAfterImg = document.getElementById('compareAfterImg');
+    const compareAfterLayer = document.getElementById('compareAfterLayer');
+    const compareDivider = document.getElementById('compareDivider');
+    const compareRange = document.getElementById('compareRange');
+    const compareBeforeTag = document.getElementById('compareBeforeTag');
+    const compareAfterTag = document.getElementById('compareAfterTag');
+    const compareMetaInfo = document.getElementById('compareMetaInfo');
+    const compareDownloadBtn = document.getElementById('compareDownloadBtn');
+    const toastContainer = document.getElementById('toastContainer');
+
+    // =========================================================
+    // STATE
+    // =========================================================
+    let isProcessing = false;
+    let cancelRequested = false;
+    let activeTaskId = null;
+    let timerInterval = null;
+    let batchStartTime = 0;
+
+    const tasks = new Map();
+    const queue = [];
+
+    // =========================================================
+    // ICON HELPER (Lucide)
+    // =========================================================
+    function renderIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const iconMap = {
+        success: { name: 'circle-check', color: 'text-emerald-400' },
+        warn: { name: 'triangle-alert', color: 'text-amber-400' },
+        error: { name: 'circle-x', color: 'text-rose-400' },
+        info: { name: 'info', color: 'text-sky-400' }
+      };
+      const cfg = iconMap[type] || iconMap.info;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm font-medium shadow-xl transition-opacity duration-300';
+      el.innerHTML = `<i data-lucide="${cfg.name}" class="w-4 h-4 shrink-0 ${cfg.color}"></i><span>${escapeHtml(message)}</span>`;
+      toastContainer.appendChild(el);
+      renderIcons();
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function formatDuration(ms) {
+      if (ms < 1000) return `${Math.round(ms)}ms`;
+      return `${(ms / 1000).toFixed(2)}s`;
+    }
+
+    function nextTick(ms = 20) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    // =========================================================
+    // SMART CONTENT-AWARE ANALYZER + SHARPNESS-FIRST SUB-1MB ENGINE
+    // Ưu tiên độ sắc nét & chi tiết tối đa trước (Q78-84 + Sharp YUV + không làm mờ ảnh),
+    // chỉ tự động điều chỉnh ngân sách dung lượng khi file vượt ngưỡng < 1MB.
+    // =========================================================
+    function analyzeImageContent(data, width, height, mimeType, fileSize) {
+      const totalPixels = width * height;
+      const megapixels = totalPixels / 1_000_000;
+      const stride = Math.max(1, Math.floor(totalPixels / 50000));
+
+      let hasAlpha = false;
+      let exactFlatPairs = 0;
+      let sharpEdges = 0;
+      let sampled = 0;
+      const colorBuckets = new Set();
+
+      for (let p = 1; p < totalPixels - 1; p += stride) {
+        const idx = p * 4;
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        const a = data[idx + 3];
+
+        if (a < 252) hasAlpha = true;
+
+        if (colorBuckets.size < 4096) {
+          colorBuckets.add(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+        }
+
+        const nIdx = idx + 4;
+        const diff =
+          Math.abs(r - data[nIdx]) +
+          Math.abs(g - data[nIdx + 1]) +
+          Math.abs(b - data[nIdx + 2]);
+
+        if (diff === 0) exactFlatPairs++;
+        else if (diff >= 110) sharpEdges++;
+
+        sampled++;
+      }
+
+      const exactFlatRatio = sampled > 0 ? exactFlatPairs / sampled : 0;
+      const edgeRatio = sampled > 0 ? sharpEdges / sampled : 0;
+      const uniqueColors = colorBuckets.size;
+      const isPngSource = mimeType === 'image/png';
+
+      const isGraphic =
+        uniqueColors < 520 ||
+        (exactFlatRatio > 0.52 && uniqueColors < 2400) ||
+        (isPngSource && exactFlatRatio > 0.42 && edgeRatio > 0.045 && uniqueColors < 3200);
+
+      const isFlatGraphic = isGraphic && exactFlatRatio > 0.62 && megapixels <= 2.5;
+
+      // Bắt đầu từ mức chất lượng cao (Visually Lossless) và giữ sàn sắc nét nghiêm ngặt
+      const webpRange = isGraphic
+        ? { startQ: 84, floorQ: 62 }
+        : { startQ: 80, floorQ: 52 };
+
+      const avifRange = isGraphic
+        ? { startQ: 68, floorQ: 50 }
+        : { startQ: 60, floorQ: 42 };
+
+      // Ngân sách dung lượng thông minh: chỉ siết nếu bản Q cao vẫn vượt ngưỡng này
+      let webpTargetBytes = null;
+      let avifTargetBytes = null;
+      if (fileSize >= 3 * 1024 * 1024) {
+        webpTargetBytes = 880 * 1024;
+        avifTargetBytes = 580 * 1024;
+      } else if (fileSize >= 1.2 * 1024 * 1024) {
+        webpTargetBytes = Math.min(680 * 1024, Math.round(fileSize * 0.35));
+        avifTargetBytes = Math.min(460 * 1024, Math.round(fileSize * 0.25));
+      }
+
+      return {
+        isGraphic,
+        isFlatGraphic,
+        hasAlpha,
+        megapixels,
+        origSize: fileSize,
+        webpRange,
+        avifRange,
+        webpTargetBytes,
+        avifTargetBytes,
+        wasResized: false
+      };
+    }
+
+    // =========================================================
+    // SHARED PERCEPTUAL CORE: SHARPNESS-FIRST TOP-DOWN OPTIMIZER (NO BLUR PRE-FILTER)
+    // =========================================================
+    const PERCEPTUAL_CORE_SOURCE = `
+      function edgeAwareMicroSharpen(src, w, h, amount, threshold) {
+        const out = new Uint8ClampedArray(src.length);
+        const rowBytes = w * 4;
+        out.set(src.subarray(0, rowBytes), 0);
+        out.set(src.subarray((h - 1) * rowBytes), (h - 1) * rowBytes);
+
+        for (let y = 1; y < h - 1; y++) {
+          const rowOff = y * rowBytes;
+          out[rowOff] = src[rowOff];
+          out[rowOff + 1] = src[rowOff + 1];
+          out[rowOff + 2] = src[rowOff + 2];
+          out[rowOff + 3] = src[rowOff + 3];
+          const lastOff = rowOff + rowBytes - 4;
+          out[lastOff] = src[lastOff];
+          out[lastOff + 1] = src[lastOff + 1];
+          out[lastOff + 2] = src[lastOff + 2];
+          out[lastOff + 3] = src[lastOff + 3];
+
+          for (let x = 1; x < w - 1; x++) {
+            const c = rowOff + x * 4;
+            const a = src[c + 3];
+            out[c + 3] = a;
+            if (a < 252) {
+              out[c] = src[c];
+              out[c + 1] = src[c + 1];
+              out[c + 2] = src[c + 2];
+              continue;
+            }
+            const t = c - rowBytes;
+            const b = c + rowBytes;
+            const r0 = src[c], g0 = src[c + 1], b0 = src[c + 2];
+            const blurR = (src[t] + src[b] + src[c - 4] + src[c + 4] + 2) >> 2;
+            const blurG = (src[t + 1] + src[b + 1] + src[c - 3] + src[c + 5] + 2) >> 2;
+            const blurB = (src[t + 2] + src[b + 2] + src[c - 2] + src[c + 6] + 2) >> 2;
+
+            const dR = r0 - blurR;
+            const dG = g0 - blurG;
+            const dB = b0 - blurB;
+            const mag = (dR < 0 ? -dR : dR) + (dG < 0 ? -dG : dG) + (dB < 0 ? -dB : dB);
+
+            if (mag >= threshold) {
+              out[c] = r0 + (dR * amount);
+              out[c + 1] = g0 + (dG * amount);
+              out[c + 2] = b0 + (dB * amount);
+            } else {
+              out[c] = r0;
+              out[c + 1] = g0;
+              out[c + 2] = b0;
+            }
+          }
+        }
+        return out;
+      }
+
+      function prepareOptimalImageData(imageData, analysis) {
+        // KHÔNG làm mờ/lọc mịn chi tiết gốc! Chỉ khôi phục nhẹ độ sắc cạnh khi ảnh 4K/6K+ vừa được thu về Retina 2.5K
+        if (analysis.wasResized && imageData.width >= 16 && imageData.height >= 16) {
+          const sharpened = edgeAwareMicroSharpen(imageData.data, imageData.width, imageData.height, 0.18, 24);
+          return new ImageData(sharpened, imageData.width, imageData.height);
+        }
+        return imageData;
+      }
+
+      function buildCodecOptions(fmt, q, analysis, isBudgetTight = false) {
+        const isGraphic = analysis.isGraphic;
+        const hasAlpha = analysis.hasAlpha;
+        const mp = analysis.megapixels;
+
+        if (fmt === 'webp') {
+          if (isGraphic) {
+            return {
+              quality: q,
+              method: 6,
+              pass: 6,
+              use_sharp_yuv: 1,
+              sns_strength: 35,
+              filter_strength: 20,
+              filter_sharpness: 0,
+              autofilter: 1,
+              preprocessing: 0,
+              alpha_quality: hasAlpha ? 95 : 100
+            };
+          }
+          return {
+            quality: q,
+            method: mp >= 10 ? 5 : 6,
+            pass: isBudgetTight ? 8 : 6,
+            segments: 4,
+            use_sharp_yuv: 1,
+            sns_strength: isBudgetTight ? 62 : 50,
+            filter_strength: isBudgetTight ? 38 : 28,
+            filter_sharpness: 0,
+            autofilter: 1,
+            preprocessing: 0,
+            alpha_quality: hasAlpha ? 92 : 100
+          };
+        }
+
+        return {
+          quality: q,
+          qualityAlpha: hasAlpha ? 88 : -1,
+          subsample: isGraphic ? 3 : 1,
+          sharpness: 1,
+          tune: 2,
+          speed: mp >= 8 ? 6 : 5
+        };
+      }
+
+      function blockSSIM(planeA, planeB, w, h) {
+        const C1 = 6.5025;
+        const C2 = 58.5225;
+        const bxCount = Math.floor(w / 8);
+        const byCount = Math.floor(h / 8);
+        if (bxCount === 0 || byCount === 0) return 1;
+
+        const scores = new Float32Array(bxCount * byCount);
+        let idx = 0;
+        let sumAll = 0;
+
+        for (let by = 0; by < byCount; by++) {
+          const y0 = by * 8;
+          for (let bx = 0; bx < bxCount; bx++) {
+            const x0 = bx * 8;
+            let mx = 0, my = 0;
+            for (let y = 0; y < 8; y++) {
+              let p = (y0 + y) * w + x0;
+              for (let x = 0; x < 8; x++, p++) {
+                mx += planeA[p];
+                my += planeB[p];
+              }
+            }
+            mx /= 64;
+            my /= 64;
+
+            let vx = 0, vy = 0, vxy = 0;
+            for (let y = 0; y < 8; y++) {
+              let p = (y0 + y) * w + x0;
+              for (let x = 0; x < 8; x++, p++) {
+                const dx = planeA[p] - mx;
+                const dy = planeB[p] - my;
+                vx += dx * dx;
+                vy += dy * dy;
+                vxy += dx * dy;
+              }
+            }
+            vx /= 63;
+            vy /= 63;
+            vxy /= 63;
+
+            const s = ((2 * mx * my + C1) * (2 * vxy + C2)) / ((mx * mx + my * my + C1) * (vx + vy + C2));
+            scores[idx++] = s;
+            sumAll += s;
+          }
+        }
+
+        const mean = sumAll / scores.length;
+        scores.sort();
+        const tailCount = Math.max(1, Math.floor(scores.length * 0.15));
+        let tailSum = 0;
+        for (let i = 0; i < tailCount; i++) tailSum += scores[i];
+        const tailMean = tailSum / tailCount;
+
+        return 0.75 * mean + 0.25 * tailMean;
+      }
+
+      function computePerceptualSSIM(origRGBA, compRGBA, w, h, isGraphic) {
+        const n = w * h;
+        const y1A = new Float32Array(n);
+        const y1B = new Float32Array(n);
+        for (let i = 0, p = 0; i < n; i++, p += 4) {
+          y1A[i] = 0.2126 * origRGBA[p] + 0.7152 * origRGBA[p + 1] + 0.0722 * origRGBA[p + 2];
+          y1B[i] = 0.2126 * compRGBA[p] + 0.7152 * compRGBA[p + 1] + 0.0722 * compRGBA[p + 2];
+        }
+        const ssim1 = blockSSIM(y1A, y1B, w, h);
+
+        const w2 = w >> 1;
+        const h2 = h >> 1;
+        const n2 = w2 * h2;
+        const y2A = new Float32Array(n2);
+        const y2B = new Float32Array(n2);
+        const cbA = new Float32Array(n2);
+        const cbB = new Float32Array(n2);
+        const crA = new Float32Array(n2);
+        const crB = new Float32Array(n2);
+
+        for (let y = 0; y < h2; y++) {
+          const sy = y * 2;
+          for (let x = 0; x < w2; x++) {
+            const sx = x * 2;
+            const dIdx = y * w2 + x;
+            const i0 = sy * w + sx;
+            const i1 = i0 + 1;
+            const i2 = i0 + w;
+            const i3 = i2 + 1;
+
+            y2A[dIdx] = 0.25 * (y1A[i0] + y1A[i1] + y1A[i2] + y1A[i3]);
+            y2B[dIdx] = 0.25 * (y1B[i0] + y1B[i1] + y1B[i2] + y1B[i3]);
+
+            const p0 = i0 * 4;
+            cbA[dIdx] = 128 - 0.1687 * origRGBA[p0] - 0.3313 * origRGBA[p0 + 1] + 0.5 * origRGBA[p0 + 2];
+            crA[dIdx] = 128 + 0.5 * origRGBA[p0] - 0.4187 * origRGBA[p0 + 1] - 0.0813 * origRGBA[p0 + 2];
+            cbB[dIdx] = 128 - 0.1687 * compRGBA[p0] - 0.3313 * compRGBA[p0 + 1] + 0.5 * compRGBA[p0 + 2];
+            crB[dIdx] = 128 + 0.5 * compRGBA[p0] - 0.4187 * compRGBA[p0 + 1] - 0.0813 * compRGBA[p0 + 2];
+          }
+        }
+
+        const ssim2 = blockSSIM(y2A, y2B, w2, h2);
+        const ssimC = 0.5 * (blockSSIM(cbA, cbB, w2, h2) + blockSSIM(crA, crB, w2, h2));
+
+        if (isGraphic) {
+          return Math.max(0, Math.min(1, 0.58 * ssim1 + 0.27 * ssim2 + 0.15 * ssimC));
+        }
+        return Math.max(0, Math.min(1, 0.42 * ssim1 + 0.43 * ssim2 + 0.15 * ssimC));
+      }
+
+      async function measureRealSharpness(rawImageData, encodedBuffer, mimeType, isGraphic) {
+        try {
+          const { width, height, data } = rawImageData;
+          const blob = new Blob([encodedBuffer], { type: mimeType });
+          const bitmap = await createImageBitmap(blob);
+
+          // So sánh trực tiếp vùng tâm 512x512 (hoặc toàn ảnh nếu <= 512px) giữa file xuất THỰC TẾ và ảnh GỐC chưa lọc
+          const cw = Math.min(512, width);
+          const ch = Math.min(512, height);
+          const sx = Math.floor((width - cw) / 2);
+          const sy = Math.floor((height - ch) / 2);
+
+          let canvas, ctx;
+          if (typeof OffscreenCanvas !== 'undefined') {
+            canvas = new OffscreenCanvas(cw, ch);
+            ctx = canvas.getContext('2d', { willReadFrequently: true });
+          } else if (typeof document !== 'undefined') {
+            canvas = document.createElement('canvas');
+            canvas.width = cw;
+            canvas.height = ch;
+            ctx = canvas.getContext('2d', { willReadFrequently: true });
+          } else {
+            bitmap.close();
+            return null;
+          }
+
+          ctx.drawImage(bitmap, sx, sy, cw, ch, 0, 0, cw, ch);
+          bitmap.close();
+          const compCrop = ctx.getImageData(0, 0, cw, ch).data;
+          canvas.width = 0;
+          canvas.height = 0;
+
+          let origCrop;
+          if (cw === width && ch === height) {
+            origCrop = data;
+          } else {
+            origCrop = new Uint8ClampedArray(cw * ch * 4);
+            for (let row = 0; row < ch; row++) {
+              const srcStart = ((sy + row) * width + sx) * 4;
+              origCrop.set(data.subarray(srcStart, srcStart + cw * 4), row * cw * 4);
+            }
+          }
+
+          return computePerceptualSSIM(origCrop, compCrop, cw, ch, isGraphic);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function encodeSmartFormat(rawImageData, preparedData, fmt, analysis, encodeFn, onStage) {
+        const range = fmt === 'webp' ? analysis.webpRange : analysis.avifRange;
+        const mimeType = fmt === 'webp' ? 'image/webp' : 'image/avif';
+        let chosenQ = range.startQ;
+
+        // Bước 1: Xuất ở mức CHẤT LƯỢNG CAO NHẤT (Visually Lossless + Sharp YUV + không mờ chi tiết)
+        onStage('encoding', { q: chosenQ, refining: false });
+        let encoded = await encodeFn(preparedData, buildCodecOptions(fmt, chosenQ, analysis, false));
+
+        // Bước 2: CHỈ tinh chỉnh nhẹ khi file thực sự vượt ngân sách (< 1MB cho ảnh nặng).
+        // Nếu bản Q80-84 đã nhỏ sẵn (vd 5.67MB -> 120KB) thì DỪNG NGAY để giữ độ sắc nét tuyệt đối!
+        const targetMaxBytes = fmt === 'avif' ? analysis.avifTargetBytes : analysis.webpTargetBytes;
+        if (targetMaxBytes && encoded.byteLength > targetMaxBytes) {
+          onStage('encoding', { q: chosenQ, refining: true });
+
+          if (fmt === 'webp') {
+            // Dùng target_size 8-pass kết hợp Sharp YUV để giữ tối đa độ nét trong đúng ngân sách < 1MB
+            const targetOpts = {
+              ...buildCodecOptions('webp', chosenQ, analysis, true),
+              target_size: Math.round(targetMaxBytes * 0.96),
+              pass: 8,
+              method: 5
+            };
+            const targetBuf = await encodeFn(preparedData, targetOpts);
+            if (targetBuf.byteLength < encoded.byteLength) {
+              encoded = targetBuf;
+            }
+          }
+
+          if (encoded.byteLength > targetMaxBytes * 1.05 && chosenQ > range.floorQ) {
+            const ratio = targetMaxBytes / encoded.byteLength;
+            const tightQ = Math.max(
+              range.floorQ,
+              Math.min(chosenQ - 6, Math.round(chosenQ * Math.pow(ratio, 0.65)))
+            );
+            const tighterBuf = await encodeFn(preparedData, buildCodecOptions(fmt, tightQ, analysis, true));
+            if (tighterBuf.byteLength < encoded.byteLength) {
+              encoded = tighterBuf;
+              chosenQ = tightQ;
+            }
+          }
+        }
+
+        // Bước 3: Với đồ họa/UI phẳng, so sánh thêm Near-Lossless mức sắc nét cao (80) và chọn bản nhỏ hơn
+        if (fmt === 'webp' && analysis.isFlatGraphic) {
+          const altEncoded = await encodeFn(preparedData, {
+            lossless: 1,
+            near_lossless: 80,
+            quality: 80,
+            method: 5
+          });
+          if (altEncoded.byteLength < encoded.byteLength) {
+            encoded = altEncoded;
+          }
+        }
+
+        // Bước 4: Đo chỉ số giữ nét THỰC TẾ của file đầu ra so với ảnh gốc chưa xử lý
+        const achievedSSIM = await measureRealSharpness(rawImageData, encoded, mimeType, analysis.isGraphic);
+
+        return { buffer: encoded, qualityUsed: chosenQ, ssimScore: achievedSSIM };
+      }
+    `;
+
+    const mainPerceptualHelpers = new Function(
+      PERCEPTUAL_CORE_SOURCE + '\nreturn { prepareOptimalImageData, encodeSmartFormat };'
+    )();
+
+    // =========================================================
+    // WASM ENCODER ENGINE (WEB WORKER + MAIN THREAD FALLBACK)
+    // =========================================================
+    const WORKER_CODE = `
+      ${PERCEPTUAL_CORE_SOURCE}
+
+      let webpMod = null;
+      let avifMod = null;
+
+      self.onmessage = async (e) => {
+        const { id, buffer, width, height, formats, analysis } = e.data;
+        try {
+          const rawImageData = new ImageData(new Uint8ClampedArray(buffer), width, height);
+          const preparedData = prepareOptimalImageData(rawImageData, analysis);
+
+          for (const fmt of formats) {
+            if (fmt === 'webp' && !webpMod) {
+              self.postMessage({ type: 'stage', id, format: fmt, stage: 'loading-wasm' });
+              webpMod = await import('https://esm.sh/@jsquash/webp@1.4.0');
+            }
+            if (fmt === 'avif' && !avifMod) {
+              self.postMessage({ type: 'stage', id, format: fmt, stage: 'loading-wasm' });
+              avifMod = await import('https://esm.sh/@jsquash/avif@1.3.0');
+            }
+
+            const encodeFn = fmt === 'webp' ? webpMod.encode : avifMod.encode;
+            const t0 = performance.now();
+
+            const out = await encodeSmartFormat(
+              rawImageData,
+              preparedData,
+              fmt,
+              analysis,
+              encodeFn,
+              (stage, meta) => self.postMessage({ type: 'stage', id, format: fmt, stage, meta })
+            );
+
+            const elapsedMs = performance.now() - t0;
+            self.postMessage(
+              {
+                type: 'format-done',
+                id,
+                format: fmt,
+                buffer: out.buffer,
+                elapsedMs,
+                qualityUsed: out.qualityUsed,
+                ssimScore: out.ssimScore
+              },
+              [out.buffer]
+            );
+          }
+
+          self.postMessage({ type: 'done', id });
+        } catch (err) {
+          self.postMessage({ type: 'error', id, message: err?.message || String(err) });
+        }
+      };
+    `;
+
+    let encoderWorker = null;
+    let workerUnavailable = false;
+    let workerVerified = false;
+    let mainWebpMod = null;
+    let mainAvifMod = null;
+
+    function getWorker() {
+      if (workerUnavailable) return null;
+      if (encoderWorker) return encoderWorker;
+      try {
+        const blob = new Blob([WORKER_CODE], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        encoderWorker = new Worker(url, { type: 'module' });
+        return encoderWorker;
+      } catch (err) {
+        workerUnavailable = true;
+        engineLabel.textContent = 'WASM Direct';
+        return null;
+      }
+    }
+
+    async function encodeWithWorker(id, imageData, formats, analysis, onProgress) {
+      const worker = getWorker();
+      if (!worker) return null;
+
+      return new Promise((resolve, reject) => {
+        const results = [];
+        let settled = false;
+        let copyForFallback = workerVerified ? null : imageData.data.buffer.slice(0);
+
+        const cleanup = () => {
+          worker.removeEventListener('message', handleMsg);
+          worker.removeEventListener('error', handleErr);
+        };
+
+        const handleMsg = (e) => {
+          const msg = e.data;
+          if (!msg || msg.id !== id) return;
+          if (msg.type === 'stage') {
+            onProgress(msg.format, msg.stage, msg.meta);
+          } else if (msg.type === 'format-done') {
+            workerVerified = true;
+            copyForFallback = null;
+            const resObj = {
+              format: msg.format,
+              buffer: msg.buffer,
+              elapsedMs: msg.elapsedMs,
+              qualityUsed: msg.qualityUsed,
+              ssimScore: msg.ssimScore
+            };
+            results.push(resObj);
+            onProgress(msg.format, 'done', resObj);
+          } else if (msg.type === 'done') {
+            settled = true;
+            copyForFallback = null;
+            cleanup();
+            resolve(results);
+          } else if (msg.type === 'error') {
+            settled = true;
+            cleanup();
+            reject({ workerFallbackNeeded: !workerVerified && results.length === 0, copyForFallback, message: msg.message });
+          }
+        };
+
+        const handleErr = (err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          workerUnavailable = true;
+          encoderWorker?.terminate();
+          encoderWorker = null;
+          engineLabel.textContent = 'WASM Direct';
+          reject({ workerFallbackNeeded: !workerVerified && !!copyForFallback, copyForFallback, message: err?.message || 'Worker error' });
+        };
+
+        worker.addEventListener('message', handleMsg);
+        worker.addEventListener('error', handleErr);
+
+        const transferBuf = imageData.data.buffer;
+        worker.postMessage(
+          { id, buffer: transferBuf, width: imageData.width, height: imageData.height, formats, analysis },
+          [transferBuf]
+        );
+      });
+    }
+
+    async function encodeOnMainThread(imageData, formats, analysis, onProgress) {
+      engineLabel.textContent = 'WASM Direct';
+      const results = [];
+      const preparedData = mainPerceptualHelpers.prepareOptimalImageData(imageData, analysis);
+
+      for (const fmt of formats) {
+        if (fmt === 'webp' && !mainWebpMod) {
+          onProgress(fmt, 'loading-wasm');
+          await nextTick(25);
+          mainWebpMod = await import('https://esm.sh/@jsquash/webp@1.4.0');
+        }
+        if (fmt === 'avif' && !mainAvifMod) {
+          onProgress(fmt, 'loading-wasm');
+          await nextTick(25);
+          mainAvifMod = await import('https://esm.sh/@jsquash/avif@1.3.0');
+        }
+
+        const encodeFn = fmt === 'webp' ? mainWebpMod.encode : mainAvifMod.encode;
+        const t0 = performance.now();
+        const out = await mainPerceptualHelpers.encodeSmartFormat(
+          imageData,
+          preparedData,
+          fmt,
+          analysis,
+          encodeFn,
+          async (stage, meta) => {
+            onProgress(fmt, stage, meta);
+          }
+        );
+        const elapsedMs = performance.now() - t0;
+
+        const resObj = {
+          format: fmt,
+          buffer: out.buffer,
+          elapsedMs,
+          qualityUsed: out.qualityUsed,
+          ssimScore: out.ssimScore
+        };
+        results.push(resObj);
+        onProgress(fmt, 'done', resObj);
+      }
+      return results;
+    }
+
+    async function decodeFileToImageData(file) {
+      const bitmap = await createImageBitmap(file);
+      const origWidth = bitmap.width;
+      const origHeight = bitmap.height;
+      const maxEdge = Math.max(origWidth, origHeight);
+
+      let targetW = origWidth;
+      let targetH = origHeight;
+      let wasResized = false;
+
+      // Chỉ chuẩn hóa Retina 2.5K (2560px) cho ảnh chụp máy ảnh/quá khổ (> 3000px & >= 3 MB)
+      // Ảnh <= 3000px (kể cả ảnh thiết kế/PNG 5-6MB) luôn giữ nguyên 100% độ phân giải gốc!
+      if (file.size >= 3 * 1024 * 1024 && maxEdge > 3000) {
+        const scale = 2560 / maxEdge;
+        targetW = Math.max(1, Math.round(origWidth * scale));
+        targetH = Math.max(1, Math.round(origHeight * scale));
+        wasResized = true;
+      }
+
+      let sourceCanvas = document.createElement('canvas');
+      let curW = origWidth;
+      let curH = origHeight;
+
+      if (wasResized && (origWidth > targetW * 2 || origHeight > targetH * 2)) {
+        let stepW = Math.max(targetW, Math.round(curW / 2));
+        let stepH = Math.max(targetH, Math.round(curH / 2));
+        sourceCanvas.width = stepW;
+        sourceCanvas.height = stepH;
+        const sCtx = sourceCanvas.getContext('2d');
+        sCtx.imageSmoothingEnabled = true;
+        sCtx.imageSmoothingQuality = 'high';
+        sCtx.drawImage(bitmap, 0, 0, stepW, stepH);
+        bitmap.close();
+        curW = stepW;
+        curH = stepH;
+
+        while (curW > targetW * 2 || curH > targetH * 2) {
+          const nextW = Math.max(targetW, Math.round(curW / 2));
+          const nextH = Math.max(targetH, Math.round(curH / 2));
+          const nextCanvas = document.createElement('canvas');
+          nextCanvas.width = nextW;
+          nextCanvas.height = nextH;
+          const nCtx = nextCanvas.getContext('2d');
+          nCtx.imageSmoothingEnabled = true;
+          nCtx.imageSmoothingQuality = 'high';
+          nCtx.drawImage(sourceCanvas, 0, 0, nextW, nextH);
+          sourceCanvas.width = 0;
+          sourceCanvas.height = 0;
+          sourceCanvas = nextCanvas;
+          curW = nextW;
+          curH = nextH;
+        }
+
+        const finalCanvas = document.createElement('canvas');
+        finalCanvas.width = targetW;
+        finalCanvas.height = targetH;
+        const fCtx = finalCanvas.getContext('2d', { willReadFrequently: true });
+        fCtx.imageSmoothingEnabled = true;
+        fCtx.imageSmoothingQuality = 'high';
+        fCtx.drawImage(sourceCanvas, 0, 0, targetW, targetH);
+        sourceCanvas.width = 0;
+        sourceCanvas.height = 0;
+        const imageData = fCtx.getImageData(0, 0, targetW, targetH);
+        finalCanvas.width = 0;
+        finalCanvas.height = 0;
+        return { imageData, width: targetW, height: targetH, origWidth, origHeight, wasResized };
+      }
+
+      sourceCanvas.width = targetW;
+      sourceCanvas.height = targetH;
+      const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+      bitmap.close();
+      const imageData = ctx.getImageData(0, 0, targetW, targetH);
+      sourceCanvas.width = 0;
+      sourceCanvas.height = 0;
+      return { imageData, width: targetW, height: targetH, origWidth, origHeight, wasResized };
+    }
+
+    // =========================================================
+    // FORMAT SELECTION (PURE TAILWIND CLASSES)
+    // =========================================================
+    function syncFormatCards(e) {
+      if (!optWebp.checked && !optAvif.checked) {
+        if (e && e.target) e.target.checked = true;
+        showToast('Vui lòng giữ ít nhất 1 định dạng đầu ra (WebP hoặc AVIF).', 'warn');
+      }
+
+      cardWebp.className = optWebp.checked
+        ? 'flex items-center justify-center sm:justify-start gap-2 px-3.5 py-1.5 rounded-xl border border-sky-500 bg-sky-500/10 cursor-pointer select-none transition'
+        : 'flex items-center justify-center sm:justify-start gap-2 px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 cursor-pointer select-none transition';
+
+      checkWebp.className = optWebp.checked
+        ? 'w-4 h-4 rounded bg-sky-500 text-white flex items-center justify-center shrink-0'
+        : 'w-4 h-4 rounded border border-slate-500 text-transparent flex items-center justify-center shrink-0';
+
+      cardAvif.className = optAvif.checked
+        ? 'flex items-center justify-center sm:justify-start gap-2 px-3.5 py-1.5 rounded-xl border border-purple-500 bg-purple-500/10 cursor-pointer select-none transition'
+        : 'flex items-center justify-center sm:justify-start gap-2 px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:border-slate-600 cursor-pointer select-none transition';
+
+      checkAvif.className = optAvif.checked
+        ? 'w-4 h-4 rounded bg-purple-500 text-white flex items-center justify-center shrink-0'
+        : 'w-4 h-4 rounded border border-slate-500 text-transparent flex items-center justify-center shrink-0';
+    }
+
+    optWebp.addEventListener('change', syncFormatCards);
+    optAvif.addEventListener('change', syncFormatCards);
+
+    // =========================================================
+    // FILE INPUT, DRAG & DROP, PASTE
+    // =========================================================
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    addMoreBtn.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-blue-500', 'bg-blue-950/30');
+      dropZone.classList.remove('border-slate-700');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-blue-500', 'bg-blue-950/30');
+      dropZone.classList.add('border-slate-700');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-blue-500', 'bg-blue-950/30');
+      dropZone.classList.add('border-slate-700');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const pastedFiles = [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const f = item.getAsFile();
+          if (f) pastedFiles.push(f);
+        }
+      }
+      if (pastedFiles.length) {
+        showToast(`Đã dán ${pastedFiles.length} ảnh từ bộ nhớ tạm`, 'info');
+        handleFiles(pastedFiles);
+      }
+    });
+
+    // =========================================================
+    // QUEUE & FILE CARD CREATION
+    // =========================================================
+    function handleFiles(fileListInput) {
+      const incoming = Array.from(fileListInput || []);
+      const validFiles = incoming.filter((f) => f.type.startsWith('image/'));
+      const ignored = incoming.length - validFiles.length;
+
+      if (ignored > 0) {
+        showToast(`Bỏ qua ${ignored} tệp không phải định dạng ảnh hợp lệ.`, 'warn');
+      }
+      if (!validFiles.length) return;
+
+      const formats = [];
+      if (optWebp.checked) formats.push('webp');
+      if (optAvif.checked) formats.push('avif');
+
+      const wasEmpty = tasks.size === 0;
+      progressDashboard.classList.remove('hidden');
+
+      validFiles.forEach((file) => {
+        const id = 'task_' + Math.random().toString(36).slice(2, 10);
+        const thumbUrl = URL.createObjectURL(file);
+        const ext = (file.name.split('.').pop() || file.type.split('/')[1] || 'IMG').toUpperCase();
+
+        const task = {
+          id,
+          file,
+          ext,
+          thumbUrl,
+          formats: [...formats],
+          status: 'queued',
+          progress: 0,
+          width: null,
+          height: null,
+          origWidth: null,
+          origHeight: null,
+          wasResized: false,
+          profileLabel: null,
+          outputs: [],
+          activeFormat: null,
+          activeStage: null,
+          activeMeta: null,
+          errorMessage: null
+        };
+
+        tasks.set(id, task);
+        queue.push(id);
+        renderFileCard(task);
+      });
+
+      updateDashboard();
+      if (wasEmpty) {
+        progressDashboard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      processQueue();
+    }
+
+    function renderFileCard(task) {
+      const card = document.createElement('article');
+      card.id = task.id;
+      card.className = 'bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-md transition';
+
+      const formatStepsHtml = task.formats
+        .map(
+          (fmt) => `
+          <span class="text-slate-600 inline-flex"><i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+          <span id="${task.id}_step_${fmt}" class="inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
+            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+            <span>${fmt.toUpperCase()}</span>
+          </span>
+        `
+        )
+        .join('');
+
+      card.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 p-4">
+          <!-- Left: Source File Identity -->
+          <div class="flex items-center gap-3.5 min-w-0 flex-1">
+            <button id="${task.id}_thumbBtn" type="button" title="Xem so sánh khi nén xong" class="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shrink-0 focus:outline-none">
+              <img src="${task.thumbUrl}" alt="${escapeHtml(task.file.name)}" class="w-full h-full object-cover" />
+              <div id="${task.id}_thumbSpin" class="hidden absolute inset-0 bg-slate-950/75 text-white items-center justify-center">
+                <i data-lucide="loader-circle" class="w-5 h-5 animate-spin"></i>
+              </div>
+              <div id="${task.id}_thumbDone" class="hidden absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 text-white items-center justify-center shadow">
+                <i data-lucide="check" class="w-3 h-3"></i>
+              </div>
+              <div id="${task.id}_thumbErr" class="hidden absolute bottom-1 right-1 w-5 h-5 rounded-full bg-rose-500 text-white items-center justify-center shadow">
+                <i data-lucide="circle-alert" class="w-3 h-3"></i>
+              </div>
+            </button>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-base font-semibold text-white truncate" title="${escapeHtml(task.file.name)}">${escapeHtml(task.file.name)}</div>
+                <button id="${task.id}_removeMobile" type="button" title="Xóa ảnh này" class="lg:hidden w-8 h-8 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center shrink-0 transition">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5 text-sm text-slate-400 font-mono">
+                <span>${escapeHtml(task.ext)}</span>
+                <span class="text-slate-600">•</span>
+                <span>${formatBytes(task.file.size)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Output Results & Actions + Remove -->
+          <div class="flex items-center gap-2.5">
+            <div id="${task.id}_outputs" class="flex flex-col items-stretch lg:items-end gap-2 flex-1">
+              <span class="inline-flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span>Đang chờ trong hàng đợi...</span>
+              </span>
+            </div>
+
+            <button id="${task.id}_remove" type="button" title="Xóa ảnh này" class="hidden lg:flex w-8 h-8 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/15 disabled:opacity-30 disabled:cursor-not-allowed items-center justify-center shrink-0 transition">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom: Processing Stepper (auto-hides cleanly when done) -->
+        <div id="${task.id}_progressArea" class="px-4 py-3 bg-slate-950/50 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span id="${task.id}_step_queue" class="inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <span>Hàng đợi</span>
+              </span>
+              <span class="text-slate-600 inline-flex"><i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+              <span id="${task.id}_step_analyze" class="inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
+                <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+                <span>Đọc ảnh</span>
+              </span>
+              ${formatStepsHtml}
+            </div>
+            <span id="${task.id}_pct" class="font-mono tabular-nums text-sm font-bold text-slate-300">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+            <div id="${task.id}_bar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      `;
+
+      fileList.prepend(card);
+      renderIcons();
+
+      document.getElementById(`${task.id}_remove`).addEventListener('click', () => removeTask(task.id));
+      document.getElementById(`${task.id}_removeMobile`).addEventListener('click', () => removeTask(task.id));
+      document.getElementById(`${task.id}_thumbBtn`).addEventListener('click', () => {
+        if (task.outputs.length > 0) {
+          openCompareModal(task, task.outputs[0]);
+        }
+      });
+    }
+
+    function setStepState(el, state, text, iconName) {
+      if (!el) return;
+      if (state === 'active') {
+        el.className = 'inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300';
+      } else if (state === 'done') {
+        el.className = 'inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-400';
+      }
+      const spinClass = state === 'active' && iconName === 'loader-circle' ? ' animate-spin' : '';
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5${spinClass}"></i><span>${text}</span>`;
+      renderIcons();
+    }
+
+    function updateTaskProgressBar(task, pct) {
+      task.progress = Math.max(0, Math.min(100, Math.round(pct)));
+      const bar = document.getElementById(`${task.id}_bar`);
+      const label = document.getElementById(`${task.id}_pct`);
+      if (bar) bar.style.width = `${task.progress}%`;
+      if (label) label.textContent = `${task.progress}%`;
+    }
+
+    function setCardState(taskId, state) {
+      const card = document.getElementById(taskId);
+      const spin = document.getElementById(`${taskId}_thumbSpin`);
+      const done = document.getElementById(`${taskId}_thumbDone`);
+      const err = document.getElementById(`${taskId}_thumbErr`);
+      if (!card) return;
+
+      card.classList.remove('border-slate-800', 'border-sky-500', 'border-emerald-500/40', 'border-rose-500/50');
+      if (spin) { spin.classList.add('hidden'); spin.classList.remove('flex'); }
+      if (done) { done.classList.add('hidden'); done.classList.remove('flex'); }
+      if (err) { err.classList.add('hidden'); err.classList.remove('flex'); }
+
+      if (state === 'active') {
+        card.classList.add('border-sky-500');
+        if (spin) { spin.classList.remove('hidden'); spin.classList.add('flex'); }
+      } else if (state === 'done') {
+        card.classList.add('border-emerald-500/40');
+        if (done) { done.classList.remove('hidden'); done.classList.add('flex'); }
+      } else if (state === 'error') {
+        card.classList.add('border-rose-500/50');
+        if (err) { err.classList.remove('hidden'); err.classList.add('flex'); }
+      } else {
+        card.classList.add('border-slate-800');
+      }
+    }
+
+    // =========================================================
+    // QUEUE PROCESSOR
+    // =========================================================
+    function startLiveTimer() {
+      if (timerInterval) return;
+      batchStartTime = performance.now();
+      liveTimer.classList.remove('hidden');
+      liveTimer.textContent = '0.0s';
+      timerInterval = setInterval(() => {
+        const sec = ((performance.now() - batchStartTime) / 1000).toFixed(1);
+        liveTimer.textContent = `${sec}s`;
+      }, 100);
+    }
+
+    function stopLiveTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatBadgeClass(fmt) {
+      return fmt === 'webp'
+        ? 'font-mono text-sm font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30'
+        : 'font-mono text-sm font-bold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30';
+    }
+
+    async function processQueue() {
+      if (isProcessing || queue.length === 0) return;
+      isProcessing = true;
+      cancelRequested = false;
+      startLiveTimer();
+      updateDashboard();
+
+      while (queue.length > 0) {
+        if (cancelRequested) {
+          while (queue.length > 0) {
+            const cancelledId = queue.shift();
+            const ct = tasks.get(cancelledId);
+            if (ct) {
+              ct.status = 'cancelled';
+              const outEl = document.getElementById(`${ct.id}_outputs`);
+              const pArea = document.getElementById(`${ct.id}_progressArea`);
+              if (outEl) {
+                outEl.innerHTML = `<span class="inline-flex items-center gap-1.5 text-sm font-medium px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-400"><i data-lucide="ban" class="w-4 h-4"></i><span>Đã dừng chờ</span></span>`;
+                renderIcons();
+              }
+              if (pArea) pArea.classList.add('hidden');
+            }
+          }
+          break;
+        }
+
+        const taskId = queue.shift();
+        const task = tasks.get(taskId);
+        if (!task) continue;
+
+        activeTaskId = taskId;
+        const outContainer = document.getElementById(`${task.id}_outputs`);
+        const removeBtn = document.getElementById(`${task.id}_remove`);
+        const removeMobileBtn = document.getElementById(`${task.id}_removeMobile`);
+        if (removeBtn) removeBtn.disabled = true;
+        if (removeMobileBtn) removeMobileBtn.disabled = true;
+        setCardState(task.id, 'active');
+
+        try {
+          task.status = 'analyzing';
+          setStepState(document.getElementById(`${task.id}_step_queue`), 'done', 'Hàng đợi', 'check');
+          setStepState(document.getElementById(`${task.id}_step_analyze`), 'active', 'Đang phân tích...', 'loader-circle');
+          updateTaskProgressBar(task, 14);
+          outContainer.innerHTML = `<span class="inline-flex items-center gap-1.5 text-sm font-medium px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300"><i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i><span>Đang đọc & tối ưu ảnh...</span></span>`;
+          renderIcons();
+          updateDashboard();
+
+          const { imageData, width, height, origWidth, origHeight, wasResized } = await decodeFileToImageData(task.file);
+          task.width = width;
+          task.height = height;
+          task.origWidth = origWidth;
+          task.origHeight = origHeight;
+          task.wasResized = wasResized;
+
+          const analysis = analyzeImageContent(imageData.data, width, height, task.file.type, task.file.size);
+          analysis.wasResized = wasResized;
+
+          setStepState(document.getElementById(`${task.id}_step_analyze`), 'done', 'Đã phân tích', 'check');
+          updateTaskProgressBar(task, 22);
+
+          task.status = 'encoding';
+          outContainer.innerHTML = '';
+          const formatRows = {};
+          task.formats.forEach((fmt) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center flex-wrap justify-between md:justify-end gap-2 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-sm';
+            row.innerHTML = `
+              <span class="${formatBadgeClass(fmt)}">${fmt.toUpperCase()}</span>
+              <span class="inline-flex items-center gap-1.5 text-sm text-slate-400"><i data-lucide="clock" class="w-4 h-4"></i><span>Đang chờ nén...</span></span>
+            `;
+            outContainer.appendChild(row);
+            formatRows[fmt] = row;
+          });
+          renderIcons();
+
+          let completedCount = 0;
+          const totalFormats = task.formats.length;
+
+          const handleProgress = (fmt, stage, payload) => {
+            task.activeFormat = fmt;
+            task.activeStage = stage;
+            task.activeMeta = payload || null;
+            const stepEl = document.getElementById(`${task.id}_step_${fmt}`);
+            const row = formatRows[fmt];
+            const fmtSpan = 78 / totalFormats;
+            const basePct = 22 + completedCount * fmtSpan;
+
+            if (stage === 'preparing') {
+              updateTaskProgressBar(task, 26);
+              setStepState(stepEl, 'active', 'Lọc nhiễu ẩn...', 'loader-circle');
+              if (row) {
+                row.innerHTML = `
+                  <span class="${formatBadgeClass(fmt)}">${fmt.toUpperCase()}</span>
+                  <span class="inline-flex items-center gap-1.5 text-sm text-sky-300"><i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i><span>Đang tối ưu điểm ảnh...</span></span>
+                `;
+                renderIcons();
+              }
+            } else if (stage === 'loading-wasm') {
+              setStepState(stepEl, 'active', `Khởi tạo ${fmt.toUpperCase()}...`, 'loader-circle');
+              if (row) {
+                row.innerHTML = `
+                  <span class="${formatBadgeClass(fmt)}">${fmt.toUpperCase()}</span>
+                  <span class="inline-flex items-center gap-1.5 text-sm text-sky-300"><i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i><span>Đang khởi tạo bộ nén ${fmt.toUpperCase()}...</span></span>
+                `;
+                renderIcons();
+              }
+            } else if (stage === 'optimizing' && payload) {
+              const stepRatio = (payload.step / payload.totalSteps) * 0.45;
+              updateTaskProgressBar(task, basePct + fmtSpan * stepRatio);
+              setStepState(stepEl, 'active', `Tối ưu ${payload.step}/${payload.totalSteps}`, 'loader-circle');
+              if (row) {
+                row.innerHTML = `
+                  <span class="${formatBadgeClass(fmt)}">${fmt.toUpperCase()}</span>
+                  <span class="inline-flex items-center gap-1.5 text-sm text-sky-300"><i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i><span>Đang tối ưu dung lượng (${payload.step}/${payload.totalSteps})...</span></span>
+                `;
+                renderIcons();
+              }
+            } else if (stage === 'encoding') {
+              const encOffset = payload?.refining ? 0.84 : 0.64;
+              updateTaskProgressBar(task, basePct + fmtSpan * encOffset);
+              const labelTxt = payload?.refining ? 'Đang tối ưu dung lượng...' : `Đang nén ${fmt.toUpperCase()}...`;
+              setStepState(stepEl, 'active', labelTxt, 'loader-circle');
+              if (row) {
+                row.innerHTML = `
+                  <span class="${formatBadgeClass(fmt)}">${fmt.toUpperCase()}</span>
+                  <span class="inline-flex items-center gap-1.5 text-sm text-sky-300"><i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i><span>${labelTxt}</span></span>
+                `;
+                renderIcons();
+              }
+            } else if (stage === 'done' && payload) {
+              completedCount++;
+              updateTaskProgressBar(task, 22 + completedCount * fmtSpan);
+              setStepState(stepEl, 'done', `${fmt.toUpperCase()} xong`, 'check');
+              finalizeFormatOutput(task, fmt, payload.buffer, payload.elapsedMs, row, payload.qualityUsed, payload.ssimScore);
+            }
+            updateDashboard();
+          };
+
+          try {
+            const workerRes = await encodeWithWorker(task.id, imageData, task.formats, analysis, handleProgress);
+            if (workerRes === null) {
+              await encodeOnMainThread(imageData, task.formats, analysis, handleProgress);
+            }
+          } catch (workerErr) {
+            if (workerErr?.workerFallbackNeeded && workerErr.copyForFallback) {
+              const restored = new ImageData(new Uint8ClampedArray(workerErr.copyForFallback), width, height);
+              await encodeOnMainThread(restored, task.formats, analysis, handleProgress);
+            } else {
+              throw new Error(workerErr?.message || 'Lỗi mã hóa WebAssembly');
+            }
+          }
+
+          task.status = 'done';
+          updateTaskProgressBar(task, 100);
+          setCardState(task.id, 'done');
+          setTimeout(() => {
+            const area = document.getElementById(`${task.id}_progressArea`);
+            if (area && task.status === 'done') area.classList.add('hidden');
+          }, 900);
+        } catch (err) {
+          console.error('Compression error:', err);
+          task.status = 'error';
+          task.errorMessage = err?.message || 'File hỏng hoặc vượt bộ nhớ trình duyệt.';
+          setCardState(task.id, 'error');
+          if (outContainer) {
+            outContainer.innerHTML = `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-sm font-medium">
+                <i data-lucide="triangle-alert" class="w-4 h-4 shrink-0"></i>
+                <span>Lỗi xử lý ảnh (${escapeHtml(task.errorMessage)})</span>
+              </span>
+            `;
+            renderIcons();
+          }
+          const area = document.getElementById(`${task.id}_progressArea`);
+          if (area) area.classList.add('hidden');
+        } finally {
+          if (removeBtn) removeBtn.disabled = false;
+          if (removeMobileBtn) removeMobileBtn.disabled = false;
+          activeTaskId = null;
+          updateDashboard();
+        }
+      }
+
+      isProcessing = false;
+      stopLiveTimer();
+      updateDashboard();
+
+      const doneCount = Array.from(tasks.values()).filter((t) => t.status === 'done').length;
+      if (doneCount > 0 && !cancelRequested) {
+        showToast(`Hoàn tất nén ${doneCount} ảnh!`, 'success');
+      }
+    }
+
+    function finalizeFormatOutput(task, fmt, arrayBuffer, elapsedMs, rowEl, qualityUsed = null, ssimScore = null) {
+      const baseName = task.file.name.replace(/\.[^/.]+$/, '');
+      let finalBlob = new Blob([arrayBuffer], { type: `image/${fmt}` });
+      let finalName = `${baseName}.${fmt}`;
+      let alreadyOptimal = false;
+      let savedPercent = 0;
+
+      if (finalBlob.size >= task.file.size) {
+        finalBlob = task.file;
+        finalName = task.file.name;
+        alreadyOptimal = true;
+      } else {
+        savedPercent = Math.round((1 - finalBlob.size / task.file.size) * 100);
+      }
+
+      const url = URL.createObjectURL(finalBlob);
+      const outputRecord = {
+        format: fmt,
+        blob: finalBlob,
+        url,
+        name: finalName,
+        size: finalBlob.size,
+        savedBytes: Math.max(0, task.file.size - finalBlob.size),
+        savedPercent,
+        elapsedMs,
+        alreadyOptimal,
+        qualityUsed,
+        ssimScore
+      };
+      task.outputs.push(outputRecord);
+
+      if (rowEl) {
+        const savingBadge = alreadyOptimal
+          ? `<span class="font-mono tabular-nums text-sm font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">0%</span>`
+          : `<span class="font-mono tabular-nums text-sm font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">-${savedPercent}%</span>`;
+
+        const sharpnessMeta = !alreadyOptimal && typeof ssimScore === 'number'
+          ? `<span class="inline-flex items-center gap-1 font-mono tabular-nums text-sm text-slate-300" title="Độ giữ nguyên sắc nét so với ảnh gốc"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-400"></i>${(ssimScore * 100).toFixed(1)}%</span>`
+          : '';
+
+        rowEl.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-sm';
+        rowEl.innerHTML = `
+          <!-- Data Zone: Format, Size, Savings, Sharpness & Time -->
+          <div class="flex items-center flex-wrap gap-2">
+            <span class="${formatBadgeClass(fmt)}">${fmt.toUpperCase()}</span>
+            <span class="font-mono tabular-nums text-sm font-bold text-white">${formatBytes(finalBlob.size)}</span>
+            ${savingBadge}
+            ${sharpnessMeta}
+            <span class="inline-flex items-center gap-1 font-mono tabular-nums text-sm text-slate-500" title="Thời gian nén"><i data-lucide="timer" class="w-3.5 h-3.5"></i>${formatDuration(elapsedMs)}</span>
+          </div>
+
+          <!-- Action Zone: Visually separated secondary & primary controls -->
+          <div class="flex items-center justify-end gap-2 sm:pl-2.5 sm:border-l sm:border-slate-800">
+            <button type="button" class="compare-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition" title="So sánh chất lượng trước & sau">
+              <i data-lucide="columns-2" class="w-4 h-4"></i>
+              <span>So sánh</span>
+            </button>
+            <a href="${url}" download="${escapeHtml(finalName)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Tải</span>
+            </a>
+          </div>
+        `;
+        renderIcons();
+
+        rowEl.querySelector('.compare-btn').addEventListener('click', () => {
+          openCompareModal(task, outputRecord);
+        });
+      }
+    }
+
+    // =========================================================
+    // GLOBAL DASHBOARD & PROGRESS UPDATER
+    // =========================================================
+    function updateDashboard() {
+      const allTasks = Array.from(tasks.values());
+      if (allTasks.length === 0) {
+        progressDashboard.classList.add('hidden');
+        fileListHeader.classList.add('hidden');
+        fileListHeader.classList.remove('flex');
+        return;
+      }
+      progressDashboard.classList.remove('hidden');
+      fileListHeader.classList.remove('hidden');
+      fileListHeader.classList.add('flex');
+      fileListCount.textContent = String(allTasks.length);
+
+      const totalImages = allTasks.length;
+      const doneImages = allTasks.filter((t) => t.status === 'done').length;
+      const errorImages = allTasks.filter((t) => t.status === 'error').length;
+      const activeTask = activeTaskId ? tasks.get(activeTaskId) : null;
+
+      let totalFormatJobs = 0;
+      let completedFormatJobs = 0;
+      let progressAccumulator = 0;
+      let totalOrigBytes = 0;
+      let totalOutBytes = 0;
+      let totalOutputs = 0;
+
+      allTasks.forEach((t) => {
+        totalFormatJobs += t.formats.length;
+        completedFormatJobs += t.outputs.length;
+        totalOutputs += t.outputs.length;
+
+        if (t.status === 'done' || t.status === 'error' || t.status === 'cancelled') {
+          progressAccumulator += 100;
+        } else {
+          progressAccumulator += t.progress;
+        }
+
+        if (t.outputs.length > 0) {
+          const smallestOut = t.outputs.reduce((min, o) => (o.size < min.size ? o : min), t.outputs[0]);
+          totalOrigBytes += t.file.size;
+          totalOutBytes += smallestOut.size;
+        }
+      });
+
+      const overallPct = totalImages > 0 ? Math.round(progressAccumulator / totalImages) : 0;
+      masterProgressFill.style.width = `${overallPct}%`;
+      masterProgressFill.className = isProcessing
+        ? 'h-full rounded-full bg-blue-500 transition-all duration-300'
+        : 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+      progressPctLabel.textContent = `${overallPct}%`;
+      progressCountLabel.textContent = `${completedFormatJobs} / ${totalFormatJobs} tác vụ mã hóa hoàn tất`;
+
+      if (isProcessing && activeTask) {
+        statusPulse.className = 'w-3 h-3 rounded-full bg-sky-400 mt-1.5 shrink-0 animate-pulse';
+        const currentIndex = doneImages + errorImages + 1;
+        dashTitle.textContent = `Đang xử lý ảnh ${Math.min(currentIndex, totalImages)} / ${totalImages}`;
+
+        let stageText = 'Đang đọc ảnh...';
+        if (activeTask.status === 'encoding') {
+          const fmtUpper = (activeTask.activeFormat || '').toUpperCase();
+          if (activeTask.activeStage === 'preparing') {
+            stageText = 'Đang làm sạch nhiễu ẩn & bảo toàn cạnh sắc...';
+          } else if (activeTask.activeStage === 'loading-wasm') {
+            stageText = `Đang khởi tạo bộ nén ${fmtUpper} (lần đầu)...`;
+          } else if (activeTask.activeStage === 'optimizing' && activeTask.activeMeta) {
+            const m = activeTask.activeMeta;
+            stageText = `Đang tìm mức dung lượng nhỏ nhất cho ${fmtUpper} (bước ${m.step}/${m.totalSteps})...`;
+          } else {
+            stageText = activeTask.activeMeta?.refining
+              ? `Đang tối ưu thêm dung lượng cho ${fmtUpper}...`
+              : `Đang nén ảnh ${fmtUpper}...`;
+          }
+        }
+        dashLiveStep.classList.remove('hidden');
+        dashLiveStep.textContent = `${activeTask.file.name} → ${stageText}`;
+        cancelQueueBtn.classList.toggle('hidden', queue.length === 0);
+        cancelQueueBtn.classList.toggle('inline-flex', queue.length > 0);
+      } else {
+        statusPulse.className = 'w-3 h-3 rounded-full bg-emerald-400 mt-1.5 shrink-0';
+        dashTitle.textContent = errorImages > 0
+          ? `Hoàn tất ${doneImages} / ${totalImages} ảnh (${errorImages} lỗi)`
+          : `Hoàn tất ${doneImages} / ${totalImages} ảnh`;
+        dashLiveStep.textContent = '';
+        dashLiveStep.classList.add('hidden');
+        cancelQueueBtn.classList.add('hidden');
+        cancelQueueBtn.classList.remove('inline-flex');
+      }
+
+      kpiImages.textContent = `${doneImages} / ${totalImages}`;
+      kpiOutputs.textContent = `${totalOutputs} tệp đầu ra`;
+      kpiOrigSize.textContent = formatBytes(totalOrigBytes);
+      kpiOutSize.textContent = formatBytes(totalOutBytes);
+
+      const savedBytes = Math.max(0, totalOrigBytes - totalOutBytes);
+      const savedPct = totalOrigBytes > 0 ? ((savedBytes / totalOrigBytes) * 100).toFixed(1) : '0';
+      kpiSavedPct.textContent = savedBytes > 0 ? `-${savedPct}%` : '0%';
+      kpiSavedBytes.textContent = `${formatBytes(savedBytes)} giải phóng`;
+
+      downloadAllBtn.disabled = isProcessing || totalOutputs === 0;
+    }
+
+    // =========================================================
+    // ACTIONS: REMOVE, CANCEL, CLEAR, DOWNLOAD ALL ZIP
+    // =========================================================
+    function removeTask(id) {
+      const task = tasks.get(id);
+      if (!task) return;
+      if (activeTaskId === id) {
+        showToast('Ảnh này đang được xử lý, vui lòng đợi giây lát.', 'warn');
+        return;
+      }
+      const qIdx = queue.indexOf(id);
+      if (qIdx !== -1) queue.splice(qIdx, 1);
+
+      URL.revokeObjectURL(task.thumbUrl);
+      task.outputs.forEach((o) => URL.revokeObjectURL(o.url));
+      tasks.delete(id);
+
+      const card = document.getElementById(id);
+      if (card) card.remove();
+      updateDashboard();
+    }
+
+    cancelQueueBtn.addEventListener('click', () => {
+      cancelRequested = true;
+      cancelQueueBtn.classList.add('hidden');
+      cancelQueueBtn.classList.remove('inline-flex');
+      showToast('Đã hủy các ảnh đang chờ trong hàng đợi.', 'info');
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (isProcessing) {
+        showToast('Vui lòng đợi ảnh hiện tại nén xong rồi xóa.', 'warn');
+        return;
+      }
+      tasks.forEach((task) => {
+        URL.revokeObjectURL(task.thumbUrl);
+        task.outputs.forEach((o) => URL.revokeObjectURL(o.url));
+      });
+      tasks.clear();
+      queue.length = 0;
+      fileList.innerHTML = '';
+      liveTimer.classList.add('hidden');
+      updateDashboard();
+      showToast('Đã xóa toàn bộ danh sách và giải phóng bộ nhớ.', 'info');
+    });
+
+    downloadAllBtn.addEventListener('click', async () => {
+      const allOutputs = [];
+      tasks.forEach((task) => {
+        task.outputs.forEach((out) => allOutputs.push(out));
+      });
+      if (!allOutputs.length) return;
+
+      downloadAllBtn.disabled = true;
+      statusPulse.className = 'w-3 h-3 rounded-full bg-amber-400 mt-1.5 shrink-0 animate-pulse';
+      dashLiveStep.classList.remove('hidden');
+      dashLiveStep.textContent = 'Đang đóng gói tất cả ảnh thành file ZIP...';
+
+      try {
+        const zip = new JSZip();
+        const usedNames = new Set();
+
+        allOutputs.forEach((item) => {
+          let uniqueName = item.name;
+          let counter = 1;
+          while (usedNames.has(uniqueName)) {
+            const dotIdx = item.name.lastIndexOf('.');
+            uniqueName = dotIdx > 0
+              ? `${item.name.slice(0, dotIdx)}_${counter}${item.name.slice(dotIdx)}`
+              : `${item.name}_${counter}`;
+            counter++;
+          }
+          usedNames.add(uniqueName);
+          zip.file(uniqueName, item.blob);
+        });
+
+        const zipBlob = await zip.generateAsync(
+          { type: 'blob', compression: 'STORE' },
+          (meta) => {
+            const pct = Math.round(meta.percent);
+            downloadAllLabel.textContent = `Đang đóng gói ${pct}%...`;
+            masterProgressFill.style.width = `${pct}%`;
+            progressPctLabel.textContent = `${pct}%`;
+          }
+        );
+
+        const zipUrl = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = zipUrl;
+        a.download = `kilocrisp-optimized-${Date.now()}.zip`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(zipUrl), 10000);
+
+        showToast(`Đã tạo file ZIP (${formatBytes(zipBlob.size)}) gồm ${allOutputs.length} ảnh!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể tạo file ZIP. Vui lòng thử tải lẻ từng ảnh.', 'error');
+      } finally {
+        downloadAllLabel.textContent = 'Tải tất cả (.ZIP)';
+        updateDashboard();
+      }
+    });
+
+    // =========================================================
+    // BEFORE / AFTER COMPARISON MODAL
+    // =========================================================
+    function openCompareModal(task, output) {
+      compareTitle.textContent = `So sánh: ${task.file.name}`;
+      compareBeforeImg.src = task.thumbUrl;
+      compareAfterImg.src = output.url;
+      compareBeforeTag.textContent = `GỐC • ${formatBytes(task.file.size)}`;
+      compareAfterTag.textContent = `${output.format.toUpperCase()} • ${formatBytes(output.size)} (${output.alreadyOptimal ? '0%' : '-' + output.savedPercent + '%'})`;
+      const dimTxt = task.wasResized
+        ? `${task.origWidth}×${task.origHeight} → ${task.width}×${task.height} px`
+        : `${task.width || '?'} × ${task.height || '?'} px`;
+      const ssimInfo = typeof output.ssimScore === 'number' ? ` • Giữ nét ${(output.ssimScore * 100).toFixed(1)}%` : '';
+      compareMetaInfo.textContent = `${dimTxt}${ssimInfo} • Tiết kiệm ${formatBytes(output.savedBytes)}`;
+      compareDownloadBtn.href = output.url;
+      compareDownloadBtn.download = output.name;
+
+      updateCompareSplit(50);
+      compareRange.value = '50';
+      compareModal.classList.remove('hidden');
+      compareModal.classList.add('flex');
+      renderIcons();
+    }
+
+    function closeCompareModal() {
+      compareModal.classList.add('hidden');
+      compareModal.classList.remove('flex');
+    }
+
+    function updateCompareSplit(pct) {
+      compareAfterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      compareDivider.style.left = `${pct}%`;
+    }
+
+    compareRange.addEventListener('input', (e) => updateCompareSplit(e.target.value));
+    closeCompareBtn.addEventListener('click', closeCompareModal);
+    closeCompareFooterBtn.addEventListener('click', closeCompareModal);
+    compareModal.addEventListener('click', (e) => {
+      if (e.target === compareModal) closeCompareModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !compareModal.classList.contains('hidden')) {
+        closeCompareModal();
+      }
+    });
+
+    // Initial render of all Lucide icons
+    renderIcons();
+  </script>
+</body>
+
+</html>
